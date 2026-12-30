@@ -51,7 +51,7 @@ export function ErrorState({
       role="alert"
       className="flex flex-col items-start gap-3 rounded-[2px] border-[1.5px] border-chili bg-bg-raised p-6"
     >
-      <div className="flex items-center gap-2 text-chili">
+      <div className="flex items-center gap-2 text-[var(--danger-text)]">
         <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
         <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
       </div>

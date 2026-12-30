@@ -22,7 +22,7 @@ function buildCspHeader(): string {
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-    "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://lh3.googleusercontent.com",
+    "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://lh3.googleusercontent.com",
     "font-src 'self' data:",
     "connect-src 'self' https://accounts.google.com/gsi/ https://*.r2.cloudflarestorage.com https://*.amazonaws.com",
     "frame-src 'self' https://accounts.google.com/gsi/",

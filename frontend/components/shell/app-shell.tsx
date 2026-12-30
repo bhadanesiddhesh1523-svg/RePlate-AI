@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { RescueBiteMark } from "@/components/ui/rescuebite-mark";
 import { LanguageSwitch } from "./language-switch";
 import {
   getSurfaceForRole,
@@ -17,42 +18,6 @@ export interface AppShellProps {
   activeNavId?: string;
   headerAction?: ReactNode;
   children: ReactNode;
-}
-
-function RescueBiteMark() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M3 5a1 1 0 0 1 1-1h13.5a3.5 3.5 0 0 0 3.5 3.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5Z"
-        fill="var(--turmeric)"
-        stroke="currentColor"
-        strokeWidth="1.75"
-      />
-      <line
-        x1="7"
-        y1="10"
-        x2="15"
-        y2="10"
-        stroke="#17140F"
-        strokeWidth="1.75"
-      />
-      <line
-        x1="7"
-        y1="14"
-        x2="12"
-        y2="14"
-        stroke="#17140F"
-        strokeWidth="1.75"
-      />
-    </svg>
-  );
 }
 
 export function AppShell({
@@ -106,7 +71,7 @@ export function AppShell({
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
-            <RescueBiteMark />
+            <RescueBiteMark size={24} />
             <span>
               RescueBite <span className="font-mono text-xs font-semibold">AI</span>
             </span>
@@ -211,7 +176,7 @@ export function AppShell({
               href="/"
               className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight lg:hidden"
             >
-              <RescueBiteMark />
+              <RescueBiteMark size={24} />
               <span className="truncate">
                 RescueBite <span className="font-mono text-xs font-semibold">AI</span>
               </span>

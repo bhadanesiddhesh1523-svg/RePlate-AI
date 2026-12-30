@@ -103,8 +103,44 @@ export function ImpactAnalyticsPanel() {
         distributed={
           data.has_recipient_confirmation ? Number(data.distributed_quantity) : undefined
         }
-        unit="units"
+        unit="mixed"
       />
+      <p className="text-xs text-fg-muted">
+        Note: aggregate ledger totals reflect the sum across listed units; review the per-unit
+        category table below whenever mixed units (e.g. kg and boxes) are present.
+      </p>
+
+      {data.demand_by_category.length > 0 && (
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Demand by category and unit"
+          className="overflow-x-auto rounded-[2px] border border-border bg-bg"
+        >
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-border bg-bg-sunk uppercase tracking-wider text-fg-muted">
+                <th scope="col" className="px-3 py-2">Category</th>
+                <th scope="col" className="px-3 py-2">Records</th>
+                <th scope="col" className="px-3 py-2">Requested</th>
+                <th scope="col" className="px-3 py-2">Served</th>
+                <th scope="col" className="px-3 py-2">Unit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.demand_by_category.map((row) => (
+                <tr key={`${row.category}-${row.unit}`} className="border-b border-border last:border-b-0">
+                  <td className="px-3 py-2 font-medium">{row.category}</td>
+                  <td className="px-3 py-2 font-mono tabular-nums">{row.records}</td>
+                  <td className="px-3 py-2 font-mono tabular-nums">{row.total_requested}</td>
+                  <td className="px-3 py-2 font-mono tabular-nums">{row.total_served}</td>
+                  <td className="px-3 py-2 font-mono text-fg-muted">{row.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="rounded-[2px] border border-border bg-bg-sunk p-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">

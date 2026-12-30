@@ -47,8 +47,19 @@ export function NotificationsPanel() {
 
   const markRead = async (id: string) => {
     try {
-      await apiFetch(`/api/v1/notifications/${id}/read`, { method: "POST" });
-      await load();
+      const updated = await apiFetch<NotificationItem>(`/api/v1/notifications/${id}/read`, {
+        method: "POST",
+      });
+      setInbox((prev) =>
+        prev
+          ? {
+              ...prev,
+              items: prev.items.map((item) =>
+                item.id === id ? { ...item, read_at: updated.read_at ?? new Date().toISOString() } : item
+              ),
+            }
+          : prev
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : tErr("markNotificationReadDesc"));
     }

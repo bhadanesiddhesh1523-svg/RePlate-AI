@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/ui/state-notice";
@@ -18,7 +18,10 @@ interface ChatResponse {
 
 export function HelpAssistantPanel() {
   const tErr = useTranslations("states.error");
-  const [language, setLanguage] = useState<"en" | "hi" | "mr">("en");
+  const activeLocale = useLocale();
+  const initialLang: "en" | "hi" | "mr" =
+    activeLocale === "hi" || activeLocale === "mr" ? activeLocale : "en";
+  const [language, setLanguage] = useState<"en" | "hi" | "mr">(initialLang);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState<ChatResponse | null>(null);
   const [error, setError] = useState<string | null>(null);

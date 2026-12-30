@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/state-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { apiFetch } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
 import type { DeliveryItem } from "@/features/deliveries/delivery-dispatch-panel";
 
 interface VolunteerProfile {
@@ -99,13 +99,17 @@ export function VolunteerWorkspacePanel() {
       } else {
         setTasks([]);
       }
-    } catch {
-      setProfile(null);
-      setTasks([]);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        setProfile(null);
+        setTasks([]);
+      } else {
+        setError(err instanceof Error ? err.message : tErr("saveVolunteerDesc"));
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tErr]);
 
   useEffect(() => {
     void load();

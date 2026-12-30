@@ -103,6 +103,19 @@ export function AdminReviewPanel() {
     }
   };
 
+  const decideVolunteer = async (userId: string, action: "approve" | "reject") => {
+    setError(null);
+    try {
+      await apiFetch(`/api/v1/admin/volunteers/${userId}/${action}`, {
+        method: "POST",
+        body: JSON.stringify({ note: `Admin ${action} via review queue` }),
+      });
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tErr("adminDecisionDesc"));
+    }
+  };
+
   const resolveIncident = async (incidentId: string, status: "resolved" | "dismissed") => {
     setError(null);
     try {
@@ -124,13 +137,26 @@ export function AdminReviewPanel() {
     e.preventDefault();
     setConfigMsg(null);
     setError(null);
+    const stalled = Number(stalledReqMin);
+    const urgent = Number(urgentMin);
+    if (
+      !Number.isInteger(stalled) ||
+      stalled < 1 ||
+      stalled > 1440 ||
+      !Number.isInteger(urgent) ||
+      urgent < 1 ||
+      urgent > 1440
+    ) {
+      setError(tErr("saveEscalationDesc"));
+      return;
+    }
     try {
       await apiFetch("/api/v1/admin/config/escalation_policy", {
         method: "PUT",
         body: JSON.stringify({
           value: {
-            stalled_request_minutes: Number(stalledReqMin),
-            unclaimed_urgent_minutes: Number(urgentMin),
+            stalled_request_minutes: stalled,
+            unclaimed_urgent_minutes: urgent,
           },
         }),
       });
@@ -188,6 +214,51 @@ export function AdminReviewPanel() {
                   variant="danger"
                   size="sm"
                   onClick={() => void decideOrg(org.id, "reject")}
+                >
+                  Reject
+                </Button>
+              </div>
+            </div>
+          ))
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-xl font-bold tracking-tight">
+          Pending volunteer verifications
+        </h2>
+        {!queue || queue.volunteers.length === 0 ? (
+          <EmptyState
+            title="No volunteers waiting for review."
+            description="New volunteer profiles awaiting approval will appear here."
+          />
+        ) : (
+          queue.volunteers.map((vol) => (
+            <div
+              key={vol.user_id}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[2px] border-[1.5px] border-border-strong bg-bg-raised p-4"
+            >
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs uppercase text-fg-muted">
+                    Volunteer
+                  </span>
+                  <StatusBadge variant="tight" label={vol.verification_status} />
+                </div>
+                <p className="font-mono text-sm font-semibold">{vol.user_id}</p>
+                <p className="text-xs text-fg-muted">
+                  Radius: {vol.service_radius_km} km · Vehicle:{" "}
+                  {vol.has_vehicle ? "Yes" : "No"}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => void decideVolunteer(vol.user_id, "approve")}>
+                  Approve
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => void decideVolunteer(vol.user_id, "reject")}
                 >
                   Reject
                 </Button>
@@ -299,7 +370,10 @@ export function AdminReviewPanel() {
                     <td className="px-3 py-2 font-mono">{entry.entity_type}</td>
                     <td className="px-3 py-2 font-semibold">{entry.action}</td>
                     <td className="px-3 py-2 font-mono text-fg-muted">
-                      {entry.created_at}
+                      {new Date(entry.created_at).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                      })}{" "}
+                      IST
                     </td>
                   </tr>
                 ))}
