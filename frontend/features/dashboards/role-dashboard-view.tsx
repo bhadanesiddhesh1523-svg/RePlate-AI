@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { QuantityLedger } from "@/components/rescue/quantity-ledger";
 import type { ShellRole } from "@/components/shell/nav-config";
 import { EmptyState } from "@/components/ui/state-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -84,9 +83,6 @@ export async function RoleDashboardView({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <StatusBadge variant="open" label={role.toUpperCase()} />
-            <span className="font-mono text-xs text-fg-muted">
-              surface={role === "admin" ? "night" : "paper"}
-            </span>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight">
             Needs action now
@@ -111,13 +107,6 @@ export async function RoleDashboardView({
       </section>
 
       <EmptyState title={copy.title} description={copy.description} />
-
-      <section aria-label="Quantity summary" className="flex flex-col gap-2">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-fg-muted">
-          Quantity ledger
-        </h2>
-        <QuantityLedger posted={0} requested={0} allocated={0} collected={0} unit="kg" />
-      </section>
 
       <AdminReviewPanel />
       <NotificationsPanel />

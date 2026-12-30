@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -64,16 +64,23 @@ export function AppShell({
   const tCommon = useTranslations("common");
   const tNav = useTranslations("nav");
   const [tabletMenuOpen, setTabletMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const surface = getSurfaceForRole(role);
   const items = ROLE_NAV_ITEMS[role];
   const currentId = activeNavId ?? items[0]?.id;
+
+  const closeTabletMenu = () => {
+    setTabletMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!tabletMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setTabletMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -138,7 +145,7 @@ export function AppShell({
         <div className="fixed inset-0 z-40 hidden md:flex lg:hidden">
           <div
             aria-hidden="true"
-            onClick={() => setTabletMenuOpen(false)}
+            onClick={closeTabletMenu}
             className="fixed inset-0 bg-ink/50"
           />
           <aside
@@ -153,7 +160,7 @@ export function AppShell({
               <button
                 type="button"
                 aria-label={tCommon("closeMenu")}
-                onClick={() => setTabletMenuOpen(false)}
+                onClick={closeTabletMenu}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-border-strong bg-bg text-fg"
               >
                 <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -190,6 +197,7 @@ export function AppShell({
         <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b-[1.5px] border-border-strong bg-bg-raised px-4 sm:px-6">
           <div className="flex items-center gap-2 min-w-0">
             <button
+              ref={menuButtonRef}
               type="button"
               aria-label={tCommon("openMenu")}
               aria-expanded={tabletMenuOpen}

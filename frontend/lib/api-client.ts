@@ -20,6 +20,24 @@ export interface ApiErrorPayload {
   };
 }
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly requestId?: string;
+
+  constructor(
+    message: string,
+    status: number,
+    options?: { code?: string; requestId?: string }
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = options?.code;
+    this.requestId = options?.requestId;
+  }
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {}
@@ -47,15 +65,19 @@ export async function apiFetch<T>(
 
   if (!res.ok) {
     let message = `Request failed with status ${res.status}.`;
+    let code: string | undefined;
+    let requestId: string | undefined;
     try {
       const payload = (await res.json()) as ApiErrorPayload;
       if (payload.error?.message) {
         message = payload.error.message;
       }
+      code = payload.error?.code;
+      requestId = payload.error?.request_id;
     } catch {
       // Keep default status message
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status, { code, requestId });
   }
 
   if (res.status === 204) {

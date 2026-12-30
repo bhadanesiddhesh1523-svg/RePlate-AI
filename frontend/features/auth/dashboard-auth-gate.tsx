@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LoadingState } from "@/components/ui/state-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { ShellRole } from "@/components/shell/nav-config";
-import { apiFetch } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
 
 interface MeMembership {
   organization_id: string;
@@ -40,8 +40,10 @@ export function DashboardAuthGate({
       setUser(me);
       setStatus("authed");
     } catch (err) {
-      const msg = err instanceof Error ? err.message.toLowerCase() : "";
-      if (msg.includes("authentication") || msg.includes("invalid") || msg.includes("401")) {
+      if (err instanceof ApiError && err.status === 401) {
+        setUser(null);
+        setStatus("unauthed");
+      } else if (err instanceof ApiError && err.status === 403) {
         setUser(null);
         setStatus("unauthed");
       } else {

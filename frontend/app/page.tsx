@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { HandoverStub } from "@/components/rescue/handover-stub";
 import { QuantityLedger } from "@/components/rescue/quantity-ledger";
 import { RescueTicket } from "@/components/rescue/rescue-ticket";
@@ -33,8 +33,7 @@ function RescueBiteMark() {
 }
 
 export default async function HomePage() {
-  const [locale, t, tCommon, tApp] = await Promise.all([
-    getLocale(),
+  const [t, tCommon, tApp] = await Promise.all([
     getTranslations("landing"),
     getTranslations("common"),
     getTranslations("app"),
@@ -68,7 +67,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <div lang={locale} className="min-h-screen bg-bg text-fg">
+    <div className="min-h-screen bg-bg text-fg">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[6px] focus:border-2 focus:border-ink focus:bg-turmeric focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
@@ -95,7 +94,7 @@ export default async function HomePage() {
               href="/demo"
               className="inline-flex min-h-11 items-center rounded-[6px] border-[1.5px] border-ink bg-turmeric px-3.5 text-sm font-semibold text-ink hover:bg-[#e3a314]"
             >
-              Try demo
+              {tCommon("tryDemo")}
             </Link>
             <LanguageSwitch />
             <Link
@@ -160,7 +159,7 @@ export default async function HomePage() {
 
             <div
               aria-label={t("demoStackLabel")}
-              className="relative overflow-hidden rounded-[2px] border-[1.5px] border-border-strong bg-bg-sunk p-3 pb-0"
+              className="relative overflow-hidden rounded-[2px] border border-border bg-bg-sunk p-3 pb-0"
             >
               <div className="flex flex-col">
                 <div className="relative z-30">
@@ -241,7 +240,7 @@ export default async function HomePage() {
               {timelineStops.map((stop, idx) => (
                 <li
                   key={stop.label}
-                  className="relative flex flex-col gap-2 rounded-[2px] border-[1.5px] border-border-strong bg-bg-raised p-4"
+                  className="relative flex flex-col gap-2 rounded-[2px] border border-border bg-bg-raised p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex h-6 items-center rounded-[2px] border border-ink bg-bg-sunk px-2 font-mono text-xs font-semibold text-fg">
@@ -277,7 +276,7 @@ export default async function HomePage() {
             {refuseItems.map((item) => (
               <div
                 key={item.code}
-                className="flex flex-col gap-2 rounded-[2px] border-[1.5px] border-border-strong bg-bg-raised p-5"
+                className="flex flex-col gap-2 border-l-2 border-chili/70 bg-bg-raised px-5 py-4"
               >
                 <div className="flex items-baseline gap-2.5">
                   <span className="font-mono text-xs font-semibold text-chili">
@@ -375,10 +374,10 @@ export default async function HomePage() {
                     <span className="text-fg">{w.label}</span>
                     <span className="tabular-nums text-fg-muted">{w.pct}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-[2px] border border-border-strong bg-bg-raised">
+                  <div className="h-2 w-full rounded-[2px] border border-border bg-bg-raised">
                     <div
                       className="h-full bg-fg"
-                      style={{ width: `${w.pct * 2.5}%` }}
+                      style={{ width: `${w.pct}%` }}
                     />
                   </div>
                 </div>

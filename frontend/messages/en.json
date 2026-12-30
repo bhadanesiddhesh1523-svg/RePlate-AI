@@ -16,7 +16,14 @@
     "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
     "signIn": "Sign in",
+    "tryDemo": "Try demo",
     "demoBadge": "DEMO"
+  },
+  "login": {
+    "title": "Sign in to coordinate pickups",
+    "subtitle": "Use your Google account. Organization roles and approvals are verified by the server.",
+    "exploreDemo": "Explore interactive DEMO",
+    "backHome": "Back to overview"
   },
   "nav": {
     "donor": {

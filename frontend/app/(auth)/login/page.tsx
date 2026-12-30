@@ -1,19 +1,29 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitch } from "@/components/shell/language-switch";
 import { GoogleSignInButton } from "@/features/auth/google-signin-button";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const [tLogin, tApp] = await Promise.all([
+    getTranslations("login"),
+    getTranslations("app"),
+  ]);
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-12 sm:px-6 sm:py-16">
+      <div className="flex justify-end">
+        <LanguageSwitch />
+      </div>
       <section className="flex flex-col gap-5 rounded-[2px] border-[1.5px] border-border-strong bg-bg-raised p-6">
         <div className="flex flex-col gap-1.5">
           <p className="font-mono text-xs uppercase tracking-wider text-fg-muted">
-            RescueBite AI
+            {tApp("name")} {tApp("aiTag")}
           </p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-fg">
-            Sign in to coordinate pickups
+            {tLogin("title")}
           </h1>
           <p className="text-sm text-fg-muted">
-            Use your Google account. Organization roles and approvals are verified by the server.
+            {tLogin("subtitle")}
           </p>
         </div>
 
@@ -24,13 +34,13 @@ export default function LoginPage() {
             href="/demo"
             className="inline-flex min-h-10 items-center rounded-[6px] border-[1.5px] border-ink bg-turmeric px-3 font-semibold text-ink hover:bg-[#e3a314]"
           >
-            Explore interactive DEMO
+            {tLogin("exploreDemo")}
           </Link>
           <Link
             href="/"
             className="inline-flex min-h-10 items-center font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
           >
-            Back to overview
+            {tLogin("backHome")}
           </Link>
         </div>
       </section>
