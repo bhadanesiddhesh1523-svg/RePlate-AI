@@ -16,11 +16,13 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
 
+    expose_docs = settings.APP_ENV != "production"
     app = FastAPI(
         title="RescueBite AI API",
         version="0.1.0",
-        docs_url="/api/v1/docs",
-        openapi_url="/api/v1/openapi.json",
+        docs_url="/api/v1/docs" if expose_docs else None,
+        redoc_url=None,
+        openapi_url="/api/v1/openapi.json" if expose_docs else None,
     )
 
     app.add_middleware(RequestIdMiddleware)
@@ -44,16 +46,17 @@ def create_app() -> FastAPI:
     # Root-level probes for container/platform health checks
     app.include_router(health_router, include_in_schema=False)
 
-    @app.get("/docs", include_in_schema=False)
-    async def root_swagger_ui() -> HTMLResponse:
-        return get_swagger_ui_html(
-            openapi_url="/openapi.json",
-            title=f"{app.title} - Swagger UI",
-        )
+    if expose_docs:
+        @app.get("/docs", include_in_schema=False)
+        async def root_swagger_ui() -> HTMLResponse:
+            return get_swagger_ui_html(
+                openapi_url="/openapi.json",
+                title=f"{app.title} - Swagger UI",
+            )
 
-    @app.get("/openapi.json", include_in_schema=False)
-    async def root_openapi_json() -> JSONResponse:
-        return JSONResponse(app.openapi())
+        @app.get("/openapi.json", include_in_schema=False)
+        async def root_openapi_json() -> JSONResponse:
+            return JSONResponse(app.openapi())
 
     return app
 

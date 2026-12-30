@@ -134,7 +134,7 @@ class DonationRepository:
                 select(FoodListing, Organization, FoodSafetyRecord)
                 .join(Organization, Organization.id == FoodListing.donor_org_id)
                 .outerjoin(FoodSafetyRecord, FoodSafetyRecord.listing_id == FoodListing.id)
-                .order_by(FoodListing.pickup_end_at.asc())
+                .order_by(FoodListing.pickup_end_at.asc(), FoodListing.id.asc())
                 .limit(min(limit, 100))
             )
 
@@ -147,13 +147,19 @@ class DonationRepository:
         if donor_org_id:
             stmt = stmt.where(FoodListing.donor_org_id == donor_org_id)
         if query_text and query_text.strip():
-            pattern = f"%{query_text.strip()}%"
+            escaped = (
+                query_text.strip()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            pattern = f"%{escaped}%"
             stmt = stmt.where(
                 or_(
-                    FoodListing.title.ilike(pattern),
-                    FoodListing.description.ilike(pattern),
-                    FoodListing.ticket_code.ilike(pattern),
-                    Organization.display_name.ilike(pattern),
+                    FoodListing.title.ilike(pattern, escape="\\"),
+                    FoodListing.description.ilike(pattern, escape="\\"),
+                    FoodListing.ticket_code.ilike(pattern, escape="\\"),
+                    Organization.display_name.ilike(pattern, escape="\\"),
                 )
             )
         if requestable_only:
@@ -163,14 +169,14 @@ class DonationRepository:
                 FoodListing.pickup_end_at > ts,
                 FoodListing.quantity_available > 0,
             )
-        if cursor is not None:
+        if cursor is not None and not has_origin:
             cursor_ts, cursor_id = cursor
             stmt = stmt.where(
                 or_(
-                    FoodListing.created_at < cursor_ts,
+                    FoodListing.pickup_end_at > cursor_ts,
                     and_(
-                        FoodListing.created_at == cursor_ts,
-                        FoodListing.id < cursor_id,
+                        FoodListing.pickup_end_at == cursor_ts,
+                        FoodListing.id > cursor_id,
                     ),
                 )
             )

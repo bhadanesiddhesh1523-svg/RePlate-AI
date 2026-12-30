@@ -1,3 +1,4 @@
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -22,7 +23,7 @@ async def geocode(
     payload: GeocodeRequest,
     _user: CurrentUser,
 ) -> GeocodeResponse:
-    res = geocode_address(query=payload.query, settings=get_settings())
+    res = await asyncio.to_thread(geocode_address, query=payload.query, settings=get_settings())
     return GeocodeResponse(
         geocoding_configured=res.geocoding_configured,
         lat=res.lat,

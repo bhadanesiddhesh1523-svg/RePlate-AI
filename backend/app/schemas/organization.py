@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class MeUpdateRequest(BaseModel):
@@ -10,6 +10,16 @@ class MeUpdateRequest(BaseModel):
 
     display_name: str | None = Field(default=None, min_length=1, max_length=120)
     preferred_language: Literal["en", "hi", "mr"] | None = None
+
+    @field_validator("display_name")
+    @classmethod
+    def reject_blank_display_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError("display_name cannot be empty or whitespace")
+        return trimmed
 
 
 class OrganizationCreateRequest(BaseModel):

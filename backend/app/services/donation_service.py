@@ -302,9 +302,9 @@ class DonationService:
         if payload.title is not None:
             listing.title = payload.title.strip()
         if payload.description is not None:
-            listing.description = payload.description.strip()
+            listing.description = payload.description.strip() or None
         if payload.storage_notes is not None:
-            listing.storage_notes = payload.storage_notes.strip()
+            listing.storage_notes = payload.storage_notes.strip() or None
 
         if not is_published:
             if payload.category is not None:

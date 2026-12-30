@@ -179,7 +179,13 @@ class OrganizationService:
                 message="Explicit location consent is required before storing coordinates.",
                 status_code=422,
             )
-        before = {"display_name": org.display_name, "city": org.city}
+        before = {
+            "display_name": org.display_name,
+            "city": org.city,
+            "address_updated": False,
+            "contact_updated": False,
+            "coords_updated": False,
+        }
         for field in (
             "display_name",
             "address_line",
@@ -190,8 +196,13 @@ class OrganizationService:
         ):
             val = getattr(payload, field)
             if val is not None:
-                setattr(org, field, val.strip())
-        if payload.lat is not None and payload.lon is not None:
+                trimmed = val.strip()
+                if field == "contact_phone":
+                    setattr(org, field, trimmed or None)
+                elif trimmed:
+                    setattr(org, field, trimmed)
+        coords_updated = payload.lat is not None and payload.lon is not None
+        if coords_updated and payload.lat is not None and payload.lon is not None:
             org.lat = payload.lat
             org.lon = payload.lon
             org.public_lat = round_coarse_coord(payload.lat)
@@ -206,7 +217,14 @@ class OrganizationService:
             entity_id=org.id,
             action="updated",
             before=before,
-            after={"display_name": org.display_name, "city": org.city},
+            after={
+                "display_name": org.display_name,
+                "city": org.city,
+                "address_updated": payload.address_line is not None
+                or payload.postal_code is not None,
+                "contact_updated": payload.contact_phone is not None,
+                "coords_updated": coords_updated,
+            },
         )
         await self.session.commit()
         await self.session.refresh(org)

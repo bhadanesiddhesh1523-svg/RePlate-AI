@@ -74,9 +74,9 @@ async def browse_donations(
         limit=limit,
         cursor=decoded,
     )
-    if len(rows) == limit:
+    if len(rows) == limit and near_lat is None and near_lon is None:
         last = rows[-1]
-        response.headers["X-Next-Cursor"] = encode_cursor(last.created_at, last.id)
+        response.headers["X-Next-Cursor"] = encode_cursor(last.pickup_end_at, last.id)
     return rows
 
 

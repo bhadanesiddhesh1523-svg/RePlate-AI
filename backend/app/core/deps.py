@@ -18,10 +18,8 @@ REFRESH_COOKIE_NAME = "rb_refresh"
 CSRF_COOKIE_NAME = "rb_csrf"
 
 
-async def require_csrf(request: Request) -> None:
-    """Enforce Origin allowlist (when present) and double-submit CSRF header on mutations."""
-    if request.method in ("GET", "HEAD", "OPTIONS"):
-        return
+async def require_origin_if_present(request: Request) -> None:
+    """Enforce Origin allowlist when an Origin header is supplied."""
     origin = request.headers.get("Origin")
     if origin:
         settings = get_settings()
@@ -31,6 +29,13 @@ async def require_csrf(request: Request) -> None:
                 message="Request origin is not permitted.",
                 status_code=403,
             )
+
+
+async def require_csrf(request: Request) -> None:
+    """Enforce Origin allowlist (when present) and double-submit CSRF header on mutations."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return
+    await require_origin_if_present(request)
     cookie_token = request.cookies.get(CSRF_COOKIE_NAME)
     header_token = request.headers.get("X-CSRF-Token")
     if not verify_csrf_tokens(cookie_token, header_token):

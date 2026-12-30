@@ -524,7 +524,51 @@ class AllocationService:
                 status_code=409,
             )
 
+        from sqlalchemy import select as sa_select
+
+        from app.models.delivery import Delivery, DeliveryEvent
+
         now = datetime.now(UTC)
+        active_delivery = (
+            await self.session.execute(
+                sa_select(Delivery)
+                .where(
+                    Delivery.allocation_id == alloc.id,
+                    Delivery.status.not_in(("cancelled", "failed", "completed")),
+                )
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one_or_none()
+        if active_delivery is not None:
+            if active_delivery.status in ("pickup_verified", "in_transit"):
+                raise AppError(
+                    code="DELIVERY_IN_PROGRESS",
+                    message=(
+                        "Cannot release allocation after pickup has been verified. "
+                        "Resolve the active delivery first."
+                    ),
+                    status_code=409,
+                )
+            prev_deliv_status = active_delivery.status
+            active_delivery.status = "cancelled"
+            self.session.add(
+                DeliveryEvent(
+                    delivery_id=active_delivery.id,
+                    event_type="cancelled",
+                    actor_id=user.id,
+                    note=f"allocation_released:{reason.strip()}",
+                )
+            )
+            await self.audit.record(
+                actor_id=user.id,
+                entity_type="delivery",
+                entity_id=active_delivery.id,
+                action="delivery_cancelled",
+                before={"status": prev_deliv_status},
+                after={"status": "cancelled", "reason": "allocation_released"},
+            )
+
         before_status = alloc.status
         alloc.status = "released"
         alloc.released_at = now

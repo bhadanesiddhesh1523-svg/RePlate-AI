@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     AUTH_RATE_LIMIT_PER_MIN: int = Field(default=10, ge=1, le=500)
     UPLOAD_RATE_LIMIT_PER_MIN: int = Field(default=10, ge=1, le=500)
     API_RATE_LIMIT_PER_MIN: int = Field(default=120, ge=10, le=5000)
+    TRUST_PROXY_HEADERS: bool = False
     ALLOW_DEMO_SEED: bool = False
     OBJECT_STORAGE_PROVIDER: str = ""
     OBJECT_STORAGE_CREDENTIALS: str = ""

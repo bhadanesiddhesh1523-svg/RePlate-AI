@@ -8,6 +8,7 @@ from app.core.deps import (
     REFRESH_COOKIE_NAME,
     get_current_user,
     require_csrf,
+    require_origin_if_present,
 )
 from app.core.rate_limit import rate_limit_auth_ip
 from app.db.session import get_db_session
@@ -73,7 +74,7 @@ def _clear_auth_cookies(response: Response) -> None:
 @router.post(
     "/auth/google",
     response_model=AuthSessionResponse,
-    dependencies=[Depends(rate_limit_auth_ip)],
+    dependencies=[Depends(require_origin_if_present), Depends(rate_limit_auth_ip)],
 )
 async def google_login(
     payload: GoogleAuthRequest,

@@ -214,7 +214,9 @@ class DeliveryService:
         )
         await self.session.commit()
         await self.session.refresh(delivery)
-        return await self._build_response(delivery, reveal_exact=True, now=now)
+        return await self._build_response(
+            delivery, reveal_exact=self._should_reveal_exact(delivery, user), now=now
+        )
 
     def _should_reveal_exact(self, delivery: Delivery, user: User) -> bool:
         """Withhold exact pickup/drop-off addresses from volunteers on cancelled/failed tasks."""
@@ -238,13 +240,127 @@ class DeliveryService:
         rows = await self.repo.list_deliveries_for_user(
             user.id, is_admin=user.is_platform_admin, volunteer_only=volunteer_only
         )
+        if not rows:
+            return []
         now = datetime.now(UTC)
-        return [
-            await self._build_response(
-                d, reveal_exact=self._should_reveal_exact(d, user), now=now
+        # Batch-load related rows to avoid N+1 queries per delivery.
+        from sqlalchemy import select
+
+        from app.models.allocation import Allocation
+        from app.models.listing import FoodListing
+        from app.models.organization import Organization
+
+        alloc_ids = [d.allocation_id for d in rows]
+        alloc_map = {
+            a.id: a
+            for a in (
+                await self.session.execute(select(Allocation).where(Allocation.id.in_(alloc_ids)))
             )
-            for d in rows
-        ]
+            .scalars()
+            .all()
+        }
+        listing_ids = list({a.listing_id for a in alloc_map.values()})
+        listing_map = (
+            {
+                lst.id: lst
+                for lst in (
+                    await self.session.execute(
+                        select(FoodListing).where(FoodListing.id.in_(listing_ids))
+                    )
+                )
+                .scalars()
+                .all()
+            }
+            if listing_ids
+            else {}
+        )
+        org_ids = list(
+            {a.ngo_org_id for a in alloc_map.values()}
+            | {lst.donor_org_id for lst in listing_map.values()}
+        )
+        org_map = (
+            {
+                o.id: o
+                for o in (
+                    await self.session.execute(
+                        select(Organization).where(Organization.id.in_(org_ids))
+                    )
+                )
+                .scalars()
+                .all()
+            }
+            if org_ids
+            else {}
+        )
+        delivery_ids = [d.id for d in rows]
+        events_by_delivery: dict[uuid.UUID, list[DeliveryEvent]] = {}
+        for ev in (
+            await self.session.execute(
+                select(DeliveryEvent)
+                .where(DeliveryEvent.delivery_id.in_(delivery_ids))
+                .order_by(DeliveryEvent.created_at.asc())
+            )
+        ).scalars().all():
+            events_by_delivery.setdefault(ev.delivery_id, []).append(ev)
+
+        responses: list[DeliveryResponse] = []
+        for delivery in rows:
+            alloc = alloc_map.get(delivery.allocation_id)
+            listing = listing_map.get(alloc.listing_id) if alloc else None
+            donor_org = org_map.get(listing.donor_org_id) if listing else None
+            ngo_org = org_map.get(alloc.ngo_org_id) if alloc else None
+            if not (alloc and listing and donor_org and ngo_org):
+                continue
+            reveal_exact = self._should_reveal_exact(delivery, user)
+            events = events_by_delivery.get(delivery.id, [])
+            responses.append(
+                DeliveryResponse(
+                    id=delivery.id,
+                    allocation_id=delivery.allocation_id,
+                    listing_id=listing.id,
+                    ticket_code=listing.ticket_code,
+                    listing_title=listing.title,
+                    collector_type=delivery.collector_type,
+                    volunteer_id=delivery.volunteer_id,
+                    status=delivery.status,
+                    assigned_at=delivery.assigned_at,
+                    accepted_at=delivery.accepted_at,
+                    failed_reason=delivery.failed_reason,
+                    pickup_area_label=f"{donor_org.city}, {donor_org.state}",
+                    dropoff_area_label=f"{ngo_org.city}, {ngo_org.state}",
+                    pickup_exact_address=(
+                        f"{donor_org.address_line}, {donor_org.city}, "
+                        f"{donor_org.state} {donor_org.postal_code}"
+                        if reveal_exact
+                        else None
+                    ),
+                    dropoff_exact_address=(
+                        f"{ngo_org.address_line}, {ngo_org.city}, "
+                        f"{ngo_org.state} {ngo_org.postal_code}"
+                        if reveal_exact
+                        else None
+                    ),
+                    pickup_contact_phone=donor_org.contact_phone if reveal_exact else None,
+                    dropoff_contact_phone=ngo_org.contact_phone if reveal_exact else None,
+                    pickup_lat=donor_org.lat if reveal_exact else donor_org.public_lat,
+                    pickup_lon=donor_org.lon if reveal_exact else donor_org.public_lon,
+                    dropoff_lat=ngo_org.lat if reveal_exact else ngo_org.public_lat,
+                    dropoff_lon=ngo_org.lon if reveal_exact else ngo_org.public_lon,
+                    events=[
+                        DeliveryEventResponse(
+                            id=ev.id,
+                            event_type=ev.event_type,
+                            actor_id=ev.actor_id,
+                            note=ev.note,
+                            created_at=ev.created_at,
+                        )
+                        for ev in events
+                    ],
+                    server_time=now,
+                    created_at=delivery.created_at,
+                )
+            )
+        return responses
 
     async def get_delivery(self, delivery_id: uuid.UUID, user: User) -> DeliveryResponse:
         delivery = await self.repo.get_delivery(delivery_id)
@@ -364,7 +480,9 @@ class DeliveryService:
         )
         await self.session.commit()
         await self.session.refresh(delivery)
-        return await self._build_response(delivery, reveal_exact=True, now=now)
+        return await self._build_response(
+            delivery, reveal_exact=self._should_reveal_exact(delivery, user), now=now
+        )
 
     async def volunteer_progress(
         self,
@@ -421,7 +539,9 @@ class DeliveryService:
         )
         await self.session.commit()
         await self.session.refresh(delivery)
-        return await self._build_response(delivery, reveal_exact=True, now=now)
+        return await self._build_response(
+            delivery, reveal_exact=self._should_reveal_exact(delivery, user), now=now
+        )
 
     async def issue_handover_stub(
         self,
@@ -538,7 +658,13 @@ class DeliveryService:
         idempotency_key: str,
     ) -> DeliveryResponse:
         endpoint = f"POST:/api/v1/deliveries/{delivery_id}/verify-{stage}"
-        req_hash = _hash_payload({"stage": stage, "has_otp": bool(payload.otp_code)})
+        req_hash = _hash_payload(
+            {
+                "stage": stage,
+                "has_otp": bool(payload.otp_code),
+                "has_qr": bool(payload.qr_token),
+            }
+        )
         existing = await self.alloc_repo.get_idempotency_key(
             user_id=user.id, endpoint=endpoint, key=idempotency_key
         )
@@ -655,10 +781,17 @@ class DeliveryService:
         token.used_at = now
         before_status = delivery.status
         if stage == "pickup":
+            if alloc.status != "confirmed":
+                raise AppError(
+                    code="ALLOCATION_NOT_CONFIRMED",
+                    message=(
+                        f"Cannot verify pickup when allocation status is '{alloc.status}'."
+                    ),
+                    status_code=409,
+                )
             delivery.status = "pickup_verified"
-            if alloc.status == "confirmed":
-                alloc.status = "collected"
-                alloc.collected_at = now
+            alloc.status = "collected"
+            alloc.collected_at = now
             self.session.add(
                 DeliveryEvent(
                     delivery_id=delivery.id,
@@ -770,4 +903,6 @@ class DeliveryService:
         )
         await self.session.commit()
         await self.session.refresh(delivery)
-        return await self._build_response(delivery, reveal_exact=True, now=now)
+        return await self._build_response(
+            delivery, reveal_exact=self._should_reveal_exact(delivery, user), now=now
+        )

@@ -52,7 +52,18 @@ class AdminService:
         admin_user: User,
         note: str | None = None,
     ) -> OrganizationResponse:
-        org = await self.org_repo.get_by_id(org_id)
+        from sqlalchemy import select
+
+        from app.models.organization import Organization
+
+        org = (
+            await self.session.execute(
+                select(Organization)
+                .where(Organization.id == org_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one_or_none()
         if org is None:
             raise AppError(code="ORG_NOT_FOUND", message="Organization not found.", status_code=404)
         if not can_transition_org_status(org.verification_status, target_status):
@@ -91,7 +102,16 @@ class AdminService:
         admin_user: User,
         note: str | None = None,
     ) -> VolunteerProfileResponse:
-        profile = await self.session.get(VolunteerProfile, user_id)
+        from sqlalchemy import select
+
+        profile = (
+            await self.session.execute(
+                select(VolunteerProfile)
+                .where(VolunteerProfile.user_id == user_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one_or_none()
         if profile is None:
             raise AppError(
                 code="VOLUNTEER_PROFILE_NOT_FOUND",
