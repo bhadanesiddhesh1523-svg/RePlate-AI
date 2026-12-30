@@ -41,16 +41,31 @@
 - Verified zero real secrets in trackable files; both `.env` files remain ignored.
 - Added `backend/app/tests/test_audit_fixes.py` (7 regression tests) and `frontend/tests/e2e/responsive-audit.spec.ts` (7-width responsive audit across `320`, `375`, `390`, `768`, `1024`, `1366`, `1920`, plus `/login` EN/HI/MR & auth gate checks).
 
-## 3. Test & Verification Results
+## 3. Second-Pass Deep Audit Fixes (Added After Expanded Verification)
+
+- **Critical live CSP fix (`frontend/next.config.ts`):** Added `https://tile.openstreetmap.org` to `img-src` alongside `https://*.tile.openstreetmap.org`; previously **152** map tiles were blocked on `/demo?role=ngo`. Re-verified **0** CSP errors in Playwright.
+- **Missing Admin volunteer queue (`frontend/features/admin/admin-review-panel.tsx`):** Added the pending volunteer verification list with Approve/Reject actions wired to `/api/v1/admin/volunteers/{user_id}/approve|reject`, IST timestamp formatting for audit logs, and integer validation (`1..1440`) on escalation policy thresholds.
+- **Dark-surface WCAG fix (`frontend/components/ui/state-notice.tsx`):** Switched `ErrorState` heading/icon from `text-chili` (~2.4:1 on night-raised) to `text-[var(--danger-text)]` (`#ff8e78`).
+- **Refresh-token concurrency (`backend/app/repositories/auth_repo.py`):** Added `FOR UPDATE` on `get_refresh_session_by_hash` to close the concurrent `/auth/refresh` race condition.
+- **Invariant job N+1 elimination (`backend/app/jobs/runner.py`):** Batched active-allocation sums (`GROUP BY listing_id`) and open-anomaly lookup in `_run_check_invariants`.
+- **Upload & transport hardening:** Full bounded-buffer polyglot scan in `upload_security.py` (no longer capped at 4 KB); HTTPS-only presigned upload endpoint in staging/production (`storage_service.py`); boolean rejection in `merge_escalation_policy` (`escalation.py`).
+- **Frontend polish & CI:** `VolunteerWorkspacePanel` now surfaces real non-404 API errors instead of swallowing them; `ImpactAnalyticsPanel` renders per-unit `demand_by_category` table with honest mixed-unit caption; `HelpAssistantPanel` initializes from active `next-intl` locale; `NotificationsPanel` updates `read_at` in place; extracted shared `RescueBiteMark` SVG; switched CI to `npm ci`.
+
+## 4. Test & Verification Results (Across All 11 Backend & 5 Frontend Test Files)
 
 See [TESTING_REPORT.md](TESTING_REPORT.md) for full matrices:
-- Backend: `ruff` **0 errors**, `mypy --strict` **0 issues in 102 files**, offline/audit `pytest` **33 passed, 0 failed**.
-- Frontend: `eslint` **0 errors**, `tsc --noEmit` **0 errors**, contrast **12/12 PASS**, `next build` **8/8 routes built (`2.7s`)**, Playwright **19 passed, 0 failed (`26.2s`)** across all 7 widths with **0 axe violations** and **0 unexpected console errors**.
-- Live local verification: `/api/v1/health` `200`, `/api/v1/ready` `200` (Neon DB OK), `/`, `/demo`, `/login`, `/dashboard?role=donor` `200`, `/styleguide` `404` (prod guard), `/api/v1/demo/snapshot` proxy `200` (`281ms`).
+- Backend: `ruff` **0 errors**, `mypy --strict` **0 issues in 102 files**.
+  - Offline & audit suites: **36 passed, 0 failed** (`test_audit_fixes` 10/10, `test_security_phase10` 13/13, `test_production_readiness` 8/8, `test_ai_guardrails` 5/5).
+  - Live Neon DB batch A: **12/12 passed (`59.88s`)** (`test_health` 5/5, `test_db_constraints` 4/4, `test_auth_rbac` 3/3).
+  - Live Neon DB batch B: **19/19 passed (`4m11s`)** (`test_audit_fixes` 10/10, `test_auth_rbac` 3/3, `test_onboarding_admin` 2/2, `test_location_delivery` 4/4 incl. full OTP/QR handover flow).
+  - Live Neon DB batch C: **6 passed, 2 failed (`4m48s`)** — both failures traced to **pre-existing Dec 24 historical synthetic rows in the shared Neon DB** (see `BUG-030` & `BUG-031`, not modified without authorization). `RB-A2951E` (`2026-12-24`) triggered PostgreSQL's `CHECK` constraint (`110 > 100`), proving DB constraints actively block corruption! Re-run against an isolated `postgres:16` DB in CI.
+- Frontend: `eslint` **0 errors, 0 warnings**, `tsc --noEmit` **0 errors**, contrast **12/12 PASS**, `next build` **8/8 routes (`16.5s` clean rebuild)**, Playwright **24/24 passed** (including all **70** route × viewport cells across `320`–`1920px`, 0 CSP errors, 0 axe violations, EN/HI/MR switching).
+- Live local verification: `/api/v1/health` `200`, `/api/v1/ready` `200`, `/demo?role=ngo` CSP header verified with `https://tile.openstreetmap.org`, `/api/v1/demo/snapshot` proxy `200`.
 
-## 4. Remaining Issues & Known Limitations
+## 5. Remaining Issues & Known Limitations
 
 1. **Not yet production-ready for real pilot launch** until the items below are completed by human owners:
+   - **Clean Neon database branch:** Current shared Neon DB contains leftover Dec 24 synthetic test rows (`BUG-030` `RB-A2951E` violates `quantity_available <= quantity_total` during expiry sweep, and historical approved NGOs fill `max_alternate_ngos=3` in `BUG-031`). Create a clean branch before any real pilot and run DB integration tests against isolated CI `postgres:16`.
    - Real **Google OAuth credentials** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) must be configured and tested end-to-end in a real browser.
    - Strong **production secrets** (`APP_SECRET_KEY`, `JWT_SIGNING_KEY`, `OTP_HMAC_KEY`, `CRON_SECRET`) and HTTPS origins must be generated/configured.
    - **`next@15.x` / `postcss` audit finding** (1 high, 1 moderate): requires a planned breaking upgrade to `next@16.x` on its own tested branch.

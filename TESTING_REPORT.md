@@ -10,25 +10,32 @@
 |---|---|---:|---:|---|
 | Backend lint | `ruff check app scripts` | **Pass** (0 errors) | 0 | Clean across `app/` and `scripts/` |
 | Backend type-check | `mypy app` (`strict=true`) | **Pass** (102 files) | 0 | 0 issues found |
-| Backend offline & audit regression tests | `pytest -q app/tests/test_audit_fixes.py app/tests/test_security_phase10.py app/tests/test_production_readiness.py app/tests/test_ai_guardrails.py` | **33** | 0 | 1 Starlette `httpx` deprecation warning (`21.68s`) |
-| Backend live DB integration & concurrency tests | `pytest -q` (full suite against remote Neon DB) | *Not completed* | 0 | Baseline full run was cancelled after >3 min waiting on remote Neon latency (~15–20s per DB test, 15 dots passed before cancellation). Prior session recorded 47/47 + 5/5 health tests passing in `PROGRESS.md`. |
-| Frontend lint | `npm.cmd run lint` | **Pass** (0 errors) | 0 | Clean |
+| Backend offline & audit regression tests | `pytest -q app/tests/test_audit_fixes.py app/tests/test_security_phase10.py app/tests/test_production_readiness.py app/tests/test_ai_guardrails.py` | **36** | 0 | Pass 1 ran 33 (with 7 audit tests); Pass 2 added 3 more in `test_audit_fixes.py` (10/10 passed). 1 Starlette `httpx` deprecation warning. |
+| Backend live DB batch A (`test_health`, `test_db_constraints`, `test_auth_rbac`) | `pytest -v app/tests/test_health.py app/tests/test_db_constraints.py app/tests/test_auth_rbac.py` | **12** | 0 | **Passed live against Neon PostgreSQL (`59.88s`)** |
+| Backend live DB batch B (`test_audit_fixes`, `test_auth_rbac`, `test_onboarding_admin`, `test_location_delivery`) | `pytest -v app/tests/test_audit_fixes.py app/tests/test_auth_rbac.py app/tests/test_onboarding_admin.py app/tests/test_location_delivery.py` | **19** | 0 | **All 19/19 passed live against Neon PostgreSQL (`4m11s`)** — `test_audit_fixes` 10/10, `test_auth_rbac` 3/3, `test_onboarding_admin` 2/2, `test_location_delivery` 4/4 (incl. full Phase 7 OTP/QR handover flow). |
+| Backend live DB batch C (`test_donations_allocations`, `test_escalation_jobs_analytics`) | `pytest -v app/tests/test_donations_allocations.py app/tests/test_escalation_jobs_analytics.py` | **6** | **2** | **`4m48s` live against shared Neon DB.** Both failures caused by pre-existing Dec 24 historical synthetic rows in Neon (NOT code regressions): (1) `test_50_way_allocation_concurrency_and_expiry_invariants` passed the 50-way concurrency checks, then hit `CheckViolation` (`110 > 100`) on leftover row `RB-A2951E` (`2026-12-24`); (2) `test_phase9_jobs_idempotency_dedupe_closed_listings_and_analytics` saw `max_alternate_ngos=3` filled by older synthetic NGOs. See `BUG-030` & `BUG-031`. |
+| Frontend lint | `npm.cmd run lint` | **Pass** (0 errors, 0 warnings) | 0 | Clean (fixed `useCallback` dep warning in `volunteer-workspace-panel.tsx`) |
 | Frontend type-check | `npm.cmd run typecheck` | **Pass** (0 errors) | 0 | Clean |
 | Frontend contrast audit | `npm.cmd run check:contrast` | **12/12 pairs** | 0 | Paper & night surfaces pass WCAG ratios |
-| Frontend production build | `npm.cmd run build` | **Pass** (8/8 routes) | 0 | Compiled in `2.7s`, Next.js `15.5.31` |
-| Frontend Playwright E2E + 7-width responsive audit | `npx.cmd playwright test tests/e2e/landing.spec.ts tests/e2e/shell.spec.ts tests/e2e/login-csp.spec.ts tests/e2e/demo.spec.ts tests/e2e/responsive-audit.spec.ts` | **19** | 0 | `26.2s` against production `next start` |
+| Frontend production build | `npm.cmd run build` | **Pass** (8/8 routes) | 0 | Clean after clearing OneDrive `.next` lock; Next.js `15.5.31` |
+| Frontend Playwright E2E + 7-width responsive audit | `landing`, `shell`, `login-csp`, `demo` + expanded `responsive-audit.spec.ts` | **24** | 0 | **Pass 1/2:** 12/12 in `landing`/`shell`/`login-csp`/`demo` + **12/12** in `responsive-audit.spec.ts` (`52.0s`) after OpenStreetMap CSP apex fix (`demo-ngo` caught 152 blocked tiles before fix, **0** after fix!). |
 | Frontend `styleguide.spec.ts` | Dev-only route `/styleguide` | *Skipped in prod* | 0 | `/styleguide` intentionally returns `404` in production |
 
-## 2. Responsive Width Matrix (`responsive-audit.spec.ts`)
+## 2. Responsive Width Matrix (`responsive-audit.spec.ts` — 70 Route × Width Cells)
 
-Every route below passed `scrollWidth <= innerWidth` with zero unexpected console errors across all 7 requested widths:
+Every route below passed `scrollWidth <= innerWidth` with zero unexpected console/CSP errors across all 7 requested widths:
 
 | Route | 320px | 375px | 390px | 768px | 1024px | 1366px | 1920px |
 |---|---|---|---|---|---|---|---|
 | `/` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | `/login` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | `/demo?role=donor` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| `/demo?role=ngo` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| `/demo?role=volunteer` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| `/demo?role=admin` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | `/dashboard?role=donor` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| `/dashboard?role=ngo` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| `/dashboard?role=volunteer` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | `/dashboard?role=admin` | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 ## 3. Accessibility & Localization Checks

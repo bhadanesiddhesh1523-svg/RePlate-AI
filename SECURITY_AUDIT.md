@@ -16,6 +16,11 @@
 | SEC-007 | **Low** | CSP / Hardening (`frontend/next.config.ts`) | `script-src` includes `'unsafe-inline'` (standard Next.js App Router default without per-request nonces). `'unsafe-eval'` is properly disabled in production, `object-src 'none'`, `frame-ancestors 'none'`, `nosniff`, `DENY`, `Referrer-Policy`, and `Permissions-Policy` are all enabled. | **Documented** |
 | SEC-008 | **Low** | Ops / Infra (`backend/app/services/storage_service.py`, `donation_service.py`) | Upload `verify-upload` checks magic bytes, MIME, size, and active markup in Python, but live bucket fetch & ClamAV antivirus scanning remain unconfigured (no storage infra). | **Documented** |
 | SEC-009 | **Info** | Secrets scan | Full scan across trackable files found **zero real secrets**. Only hits were local test/CI dummy URLs (`postgres:postgres@127.0.0.1` in `ci.yml`/`alembic.ini` and unit-test fixtures). `.env` files are properly ignored by `.gitignore`. | **Passed** |
+| SEC-010 | **High** | CSP / Maps (`frontend/next.config.ts:25`) | `img-src https://*.tile.openstreetmap.org` blocked bare `https://tile.openstreetmap.org` map tiles (152 blocked requests in `/demo?role=ngo`). | **Fixed & verified** (0 CSP errors in Playwright) |
+| SEC-011 | **High** | Auth Race (`backend/app/repositories/auth_repo.py:91`) | Concurrent `POST /auth/refresh` requests could read an unlocked `RefreshSession` row before revocation committed. | **Fixed** (`FOR UPDATE`) |
+| SEC-012 | **Medium** | Upload Security (`backend/app/policies/upload_security.py:88`) | Active markup scan (`<svg`, `<script`, `<?php`) only inspected the first `4,096` bytes of uploaded images. | **Fixed & tested** (scans full bounded payload) |
+| SEC-013 | **Medium** | Transport (`backend/app/services/storage_service.py:69`) | Presigned S3/R2 upload helper did not reject `http://` endpoints in `staging`/`production`. | **Fixed & tested** (enforces `https://`) |
+| SEC-014 | **Low** | Concurrency Lock Order (`allocation_service.py` vs `delivery_service.py`) | `release_allocation` locks `listing → allocation → delivery`, whereas `verify_handover` locks `delivery → allocation`. Simultaneous release + verify-pickup can trigger a clean PostgreSQL deadlock abort (safe, no corruption; align lock order post-pilot). | **Documented** |
 
 ## 2. Authorization & Role Matrix Audit
 
