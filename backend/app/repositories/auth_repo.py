@@ -91,7 +91,12 @@ class AuthRepository:
     async def get_refresh_session_by_hash(
         self, token_hash: str
     ) -> RefreshSession | None:
-        stmt = select(RefreshSession).where(RefreshSession.token_hash == token_hash)
+        stmt = (
+            select(RefreshSession)
+            .where(RefreshSession.token_hash == token_hash)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         return (await self.session.execute(stmt)).scalar_one_or_none()
 
     async def revoke_refresh_family(self, family_id: uuid.UUID) -> None:

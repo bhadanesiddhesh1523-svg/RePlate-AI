@@ -85,9 +85,9 @@ def scan_uploaded_bytes(
             ),
         )
 
-    # Reject active HTML/SVG/script polyglots inside images
+    # Reject active HTML/SVG/script polyglots anywhere inside bounded image payloads
     if detected.startswith("image/"):
-        sample_low = data[:4096].lower()
+        sample_low = data.lower()
         for marker in _ACTIVE_MARKERS:
             if marker in sample_low:
                 return FileScanResult(

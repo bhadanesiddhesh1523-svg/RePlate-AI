@@ -75,31 +75,44 @@ async def _run_check_invariants(session: AsyncSession) -> int:
     listings = list((await session.execute(select(FoodListing))).scalars().all())
     anomalies_created = 0
 
-    for listing in listings:
-        alloc_sum_raw = (
+    if listings:
+        # Batch-aggregate active allocations and existing open anomalies (avoids N+1 queries).
+        alloc_rows = (
             await session.execute(
-                select(func.coalesce(func.sum(Allocation.quantity), 0)).where(
-                    Allocation.listing_id == listing.id,
-                    Allocation.status.in_(("reserved", "confirmed", "collected", "distributed")),
+                select(
+                    Allocation.listing_id,
+                    func.coalesce(func.sum(Allocation.quantity), 0),
                 )
+                .where(
+                    Allocation.status.in_(("reserved", "confirmed", "collected", "distributed"))
+                )
+                .group_by(Allocation.listing_id)
             )
-        ).scalar_one()
-        ok = check_quantity_invariant(
-            quantity_total=Decimal(str(listing.quantity_total)),
-            quantity_available=Decimal(str(listing.quantity_available)),
-            active_allocated_sum=Decimal(str(alloc_sum_raw)),
-        )
-        if not ok:
-            existing = (
+        ).all()
+        alloc_sum_by_listing = {row[0]: Decimal(str(row[1])) for row in alloc_rows}
+
+        open_anomaly_listing_ids = set(
+            (
                 await session.execute(
-                    select(Incident.id).where(
-                        Incident.listing_id == listing.id,
+                    select(Incident.listing_id).where(
+                        Incident.listing_id.is_not(None),
                         Incident.category == "quantity_anomaly",
                         Incident.status.in_(("open", "reviewing")),
                     )
                 )
-            ).scalar_one_or_none()
-            if existing is None:
+            )
+            .scalars()
+            .all()
+        )
+
+        for listing in listings:
+            alloc_sum = alloc_sum_by_listing.get(listing.id, Decimal("0"))
+            ok = check_quantity_invariant(
+                quantity_total=Decimal(str(listing.quantity_total)),
+                quantity_available=Decimal(str(listing.quantity_available)),
+                active_allocated_sum=alloc_sum,
+            )
+            if not ok and listing.id not in open_anomaly_listing_ids:
                 session.add(
                     Incident(
                         listing_id=listing.id,
@@ -108,11 +121,12 @@ async def _run_check_invariants(session: AsyncSession) -> int:
                         description=(
                             f"Quantity invariant mismatch detected for {listing.ticket_code}: "
                             f"total={listing.quantity_total}, avail={listing.quantity_available}, "
-                            f"active_alloc={alloc_sum_raw}."
+                            f"active_alloc={alloc_sum}."
                         ),
                         status="open",
                     )
                 )
+                open_anomaly_listing_ids.add(listing.id)
                 anomalies_created += 1
 
     # Anomaly signal: >50% failed/cancelled deliveries in the last 24h when volume >= 5

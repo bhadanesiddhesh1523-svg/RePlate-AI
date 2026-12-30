@@ -70,7 +70,7 @@ jobs:
           name: openapi-schema
           path: backend
       - name: Install frontend dependencies
-        run: npm install
+        run: npm ci
       - name: Generate OpenAPI TypeScript types
         run: npm run generate:types:file
       - name: Lint

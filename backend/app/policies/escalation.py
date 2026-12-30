@@ -46,7 +46,7 @@ def merge_escalation_policy(raw: dict[str, object] | None) -> dict[str, int]:
         return merged
     for key in DEFAULT_ESCALATION_POLICY:
         val = raw.get(key)
-        if isinstance(val, int) and 1 <= val <= 1440:
+        if isinstance(val, int) and not isinstance(val, bool) and 1 <= val <= 1440:
             merged[key] = val
     return merged
 

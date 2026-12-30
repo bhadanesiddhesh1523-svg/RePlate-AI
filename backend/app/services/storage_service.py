@@ -70,6 +70,14 @@ def generate_presigned_put(
     parsed = urlparse(endpoint)
     host = parsed.netloc
     scheme = parsed.scheme or "https"
+    if settings.APP_ENV in ("staging", "production") and scheme != "https":
+        return PresignedUpload(
+            storage_configured=False,
+            upload_url=None,
+            upload_method=None,
+            upload_headers={},
+            expires_in_seconds=None,
+        )
     base_path = parsed.path.rstrip("/")
     object_path = f"{base_path}/{bucket}/{quote(storage_key, safe='/')}"
 
