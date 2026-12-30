@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4efe4;
+  --paper-sunk: #ebe4d4;
+  --ink: #17140f;
+  --ink-soft: #4a443a;
+  --rule: #cfc6b2;
+  --turmeric: #f2b01e;
+  --chili: #c8381e;
+  --leaf: #2e6b4a;
+  --night: #1a1712;
+  --night-raised: #26221b;
+}
+
+:root,
+[data-surface="paper"] {
+  --bg: var(--paper);
+  --bg-raised: #fbf8f1;
+  --bg-sunk: var(--paper-sunk);
+  --fg: var(--ink);
+  --fg-muted: var(--ink-soft);
+  --border: color-mix(in srgb, var(--ink) 15%, transparent);
+  --border-strong: var(--ink);
+  --accent: var(--turmeric);
+  --danger: var(--chili);
+  --danger-text: var(--chili);
+  --success: var(--leaf);
+}
+
+[data-surface="night"] {
+  --bg: var(--night);
+  --bg-raised: var(--night-raised);
+  --bg-sunk: #120f0b;
+  --fg: var(--paper);
+  --fg-muted: #bdb5a3;
+  --border: color-mix(in srgb, var(--paper) 18%, transparent);
+  --border-strong: var(--paper);
+  --accent: var(--turmeric);
+  --danger: var(--chili);
+  --danger-text: #ff8e78;
+  --success: var(--leaf);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-bg-sunk: var(--bg-sunk);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-paper: var(--paper);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-turmeric: var(--turmeric);
+  --color-chili: var(--chili);
+  --color-leaf: var(--leaf);
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+
+  --font-display: var(--font-display-src), var(--font-devanagari-src), sans-serif;
+  --font-sans: var(--font-sans-src), var(--font-devanagari-src), sans-serif;
+  --font-mono: var(--font-mono-src), monospace;
+  --font-devanagari: var(--font-devanagari-src), var(--font-sans-src), sans-serif;
+
+  --radius-ticket: 2px;
+  --radius-control: 6px;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+  }
+
+  [lang="hi"],
+  [lang="mr"] {
+    font-family: var(--font-devanagari);
+    line-height: 1.65;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--turmeric);
+  }
+
+  [data-surface="night"] :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--turmeric);
+  }
+}
+
+/* Ticket perforated side notches via CSS mask */
+.ticket-perforated {
+  --notch-size: 7px;
+  -webkit-mask-image:
+    radial-gradient(circle at 0 50%, transparent var(--notch-size), #000 calc(var(--notch-size) + 0.5px)),
+    radial-gradient(circle at 100% 50%, transparent var(--notch-size), #000 calc(var(--notch-size) + 0.5px));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent var(--notch-size), #000 calc(var(--notch-size) + 0.5px)),
+    radial-gradient(circle at 100% 50%, transparent var(--notch-size), #000 calc(var(--notch-size) + 0.5px));
+  mask-composite: intersect;
+}
+
+.ticket-lift {
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.ticket-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 0 var(--border-strong);
+}
+
+/* Status & RescueClock patterns (never color alone) */
+.pattern-dots {
+  background-image: radial-gradient(var(--ink) 1.25px, transparent 1.25px);
+  background-size: 6px 6px;
+}
+
+.pattern-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(244, 239, 228, 0.35) 4px,
+    rgba(244, 239, 228, 0.35) 6px
+  );
+}
+
+@keyframes clock-bar-enter {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.clock-bar-animate {
+  transform-origin: left center;
+  animation: clock-bar-enter 200ms ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-lift,
+  .clock-bar-animate {
+    transition: none !important;
+    animation: none !important;
+  }
+  .ticket-lift:hover {
+    transform: none;
+  }
+}
