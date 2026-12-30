@@ -146,3 +146,51 @@ def test_geocode_cache_returns_coarse_coords_and_reuses_entry() -> None:
         second = geocode_address(query=query, settings=settings)
         assert second.public_lat == first.public_lat
         assert mock_get.call_count == 1
+
+
+def test_escalation_policy_rejects_booleans() -> None:
+    from app.policies.escalation import DEFAULT_ESCALATION_POLICY, merge_escalation_policy
+
+    merged = merge_escalation_policy({"stalled_request_minutes": True})
+    assert merged["stalled_request_minutes"] == DEFAULT_ESCALATION_POLICY["stalled_request_minutes"]
+
+
+def test_upload_scanner_catches_trailing_polyglot_after_4kb() -> None:
+    from app.policies.upload_security import scan_uploaded_bytes
+
+    payload = b"\x89PNG\r\n\x1a\n" + (b"\x00" * 5000) + b"<script>alert(1)</script>"
+    result = scan_uploaded_bytes(
+        data=payload,
+        declared_content_type="image/png",
+        expected_size_bytes=len(payload),
+    )
+    assert result.safe is False
+    assert result.reason is not None and "markup" in result.reason.lower()
+
+
+def test_presigned_upload_rejects_http_endpoint_in_production() -> None:
+    from app.services.storage_service import generate_presigned_put
+
+    settings = Settings(
+        APP_ENV="production",
+        APP_SECRET_KEY="a" * 32,
+        JWT_SIGNING_KEY="b" * 32,
+        OTP_HMAC_KEY="c" * 32,
+        CRON_SECRET="d" * 32,
+        DATABASE_URL="postgresql+psycopg://u:p@ep.neon.tech/db?sslmode=require",
+        GOOGLE_CLIENT_ID="123456.apps.googleusercontent.com",
+        FRONTEND_ORIGIN="https://app.rescuebite.example",
+        BACKEND_ORIGIN="https://api.rescuebite.example",
+        ALLOW_DEMO_SEED=False,
+        OBJECT_STORAGE_PROVIDER="r2",
+        OBJECT_STORAGE_CREDENTIALS="ak:sk",
+        OBJECT_STORAGE_ENDPOINT="http://insecure-storage.example",
+        OBJECT_STORAGE_BUCKET="rescuebite",
+    )
+    presigned = generate_presigned_put(
+        settings=settings,
+        storage_key="food-images/test.png",
+        content_type="image/png",
+    )
+    assert presigned.storage_configured is False
+    assert presigned.upload_url is None

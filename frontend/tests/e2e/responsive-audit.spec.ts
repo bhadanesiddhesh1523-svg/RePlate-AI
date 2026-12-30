@@ -15,7 +15,12 @@ const ROUTES = [
   { path: "/", name: "landing" },
   { path: "/login", name: "login" },
   { path: "/demo?role=donor", name: "demo-donor" },
+  { path: "/demo?role=ngo", name: "demo-ngo" },
+  { path: "/demo?role=volunteer", name: "demo-volunteer" },
+  { path: "/demo?role=admin", name: "demo-admin" },
   { path: "/dashboard?role=donor", name: "dashboard-donor" },
+  { path: "/dashboard?role=ngo", name: "dashboard-ngo" },
+  { path: "/dashboard?role=volunteer", name: "dashboard-volunteer" },
   { path: "/dashboard?role=admin", name: "dashboard-admin" },
 ];
 
