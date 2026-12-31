@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { RescueBiteMark } from "@/components/ui/rescuebite-mark";
+import { RePlateMark } from "@/components/ui/replate-mark";
 import { LanguageSwitch } from "./language-switch";
 import {
   getSurfaceForRole,
@@ -71,9 +71,9 @@ export function AppShell({
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
-            <RescueBiteMark size={24} />
+            <RePlateMark size={24} />
             <span>
-              RescueBite <span className="font-mono text-xs font-semibold">AI</span>
+              RePlate <span className="font-mono text-xs font-semibold">AI</span>
             </span>
           </Link>
         </div>
@@ -120,7 +120,7 @@ export function AppShell({
           >
             <div className="flex items-center justify-between pb-4 border-b border-border">
               <span className="font-display text-lg font-extrabold tracking-tight">
-                RescueBite <span className="font-mono text-xs font-semibold">AI</span>
+                RePlate <span className="font-mono text-xs font-semibold">AI</span>
               </span>
               <button
                 type="button"
@@ -176,9 +176,9 @@ export function AppShell({
               href="/"
               className="flex items-center gap-2 font-display text-base font-extrabold tracking-tight lg:hidden"
             >
-              <RescueBiteMark size={24} />
+              <RePlateMark size={24} />
               <span className="truncate">
-                RescueBite <span className="font-mono text-xs font-semibold">AI</span>
+                RePlate <span className="font-mono text-xs font-semibold">AI</span>
               </span>
             </Link>
             <span className="hidden lg:inline-block font-mono text-xs uppercase tracking-wider text-fg-muted">

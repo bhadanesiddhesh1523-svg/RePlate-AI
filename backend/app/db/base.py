@@ -15,7 +15,7 @@ NAMING_CONVENTION: dict[str, str] = {
 
 
 class Base(DeclarativeBase):
-    """Declarative base for all RescueBite AI SQLAlchemy 2.x models."""
+    """Declarative base for all RePlate AI SQLAlchemy 2.x models."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 

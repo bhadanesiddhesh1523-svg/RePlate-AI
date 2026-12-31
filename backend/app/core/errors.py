@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import request_id_ctx
 
-logger = logging.getLogger("rescuebite.errors")
+logger = logging.getLogger("replate.errors")
 
 
 class ErrorDetail(BaseModel):

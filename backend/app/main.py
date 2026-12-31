@@ -18,7 +18,7 @@ def create_app() -> FastAPI:
 
     expose_docs = settings.APP_ENV != "production"
     app = FastAPI(
-        title="RescueBite AI API",
+        title="RePlate AI API",
         version="0.1.0",
         docs_url="/api/v1/docs" if expose_docs else None,
         redoc_url=None,

@@ -5,7 +5,7 @@
     "reviewNote": "Draft translation — requires native Hindi reviewer sign-off before pilot launch."
   },
   "app": {
-    "name": "RescueBite",
+    "name": "RePlate",
     "aiTag": "AI",
     "tagline": "हर भोजन मायने रखता है।",
     "foundationNotice": "पायलट तैयारी में — नाशिक। डेमो डेटा दिखाया गया है।"
@@ -55,7 +55,7 @@
   "landing": {
     "eyebrow": "समय-सीमा आधारित अतिरिक्त भोजन समन्वय",
     "h1": "भोजन की एक समय-सीमा होती है। हम उसका हिसाब रखते हैं।",
-    "sub": "RescueBite AI रेस्तराँ, कैंटीन और कैटरर्स को अतिरिक्त भोजन स्वयंसेवकों के माध्यम से सत्यापित NGO तक पहुँचाने में मदद करता है, जहाँ हर कदम दर्ज होता है।",
+    "sub": "RePlate AI रेस्तराँ, कैंटीन और कैटरर्स को अतिरिक्त भोजन स्वयंसेवकों के माध्यम से सत्यापित NGO तक पहुँचाने में मदद करता है, जहाँ हर कदम दर्ज होता है।",
     "ctaDonor": "अतिरिक्त भोजन सूचीबद्ध करें",
     "ctaNgo": "संग्रह के लिए भोजन खोजें",
     "ctaVolunteer": "पिकअप के लिए स्वयंसेवा करें",
@@ -176,7 +176,7 @@
       "markNotificationReadDesc": "सूचना को पठित चिह्नित नहीं किया जा सका। पुनः प्रयास करें।",
       "loadAnalyticsDesc": "सत्यापित समन्वय आँकड़े लोड नहीं हो सके। थोड़ी देर बाद पुनः प्रयास करें।",
       "googleConfigTitle": "Google साइन-इन कॉन्फ़िगर नहीं है।",
-      "googleConfigDesc": "frontend/.env में NEXT_PUBLIC_GOOGLE_CLIENT_ID और backend/.env में GOOGLE_CLIENT_ID सेट करें।",
+      "googleConfigDesc": "frontend/.env.local (या frontend/.env) में NEXT_PUBLIC_GOOGLE_CLIENT_ID और backend/.env में GOOGLE_CLIENT_ID सेट करें।",
       "googleNoCredential": "Google ने साइन-इन क्रेडेंशियल नहीं लौटाया। पुनः साइन इन करें।",
       "googleFailedTitle": "साइन-इन पूरा नहीं हो सका।",
       "googleFailedDesc": "अपना Google खाता जाँचें और पुनः साइन इन करने का प्रयास करें।"
@@ -206,7 +206,7 @@
       "geocodeResolved": "लगभग क्षेत्र मिला: {area}। निर्देशांक जाँचें और प्रोफ़ाइल सहेजें।"
     },
     "confirm": {
-      "donorDeclaration": "मैं पुष्टि करता हूँ कि भोजन का विवरण, तैयार समय और अंतिम उपभोग समय-सीमा सही हैं और भोजन स्वच्छतापूर्वक रखा गया है। RescueBite AI भोजन का निरीक्षण या प्रमाणन नहीं करता।",
+      "donorDeclaration": "मैं पुष्टि करता हूँ कि भोजन का विवरण, तैयार समय और अंतिम उपभोग समय-सीमा सही हैं और भोजन स्वच्छतापूर्वक रखा गया है। RePlate AI भोजन का निरीक्षण या प्रमाणन नहीं करता।",
       "cancelListing": "सूची रद्द करें? सक्रिय आवंटन रुक जाएँगे और संबंधित पक्षों को सूचित किया जाएगा।",
       "closeListing": "सूची बंद करें? नए अनुरोध स्वीकार नहीं होंगे, पर मौजूदा आवंटन दर्ज रहेंगे।",
       "releaseAllocation": "यह आरक्षण मुक्त करें? आरक्षित मात्रा तुरंत सूची में वापस जुड़ जाएगी।",

@@ -1,9 +1,9 @@
-# PRODUCT.md — RescueBite AI
+# PRODUCT.md — RePlate AI
 
 Last updated: 2026-12-21 · Status: specification (pre-build)
 
 ## 1. Positioning
-**One line:** RescueBite AI helps food donors, verified NGOs, and volunteers coordinate surplus-food collection and redistribution with deadline-aware matching and traceable handovers.
+**One line:** RePlate AI helps food donors, verified NGOs, and volunteers coordinate surplus-food collection and redistribution with deadline-aware matching and traceable handovers.
 
 **Primary value:** reduce coordination friction and improve the chance that eligible surplus food is collected and distributed within its declared usable window.
 

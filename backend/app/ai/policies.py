@@ -66,7 +66,7 @@ APPROVED_HELP_CONTENT: dict[str, dict[str, str]] = {
             "verifies each stage with the single-use OTP or QR code."
         ),
         "safety_rules": (
-            "RescueBite AI does not inspect, verify, or certify food safety from text or photos. "
+            "RePlate AI does not inspect, verify, or certify food safety from text or photos. "
             "Safety rests on donor declarations, server-enforced deadlines, and human review."
         ),
         "privacy": (
@@ -89,7 +89,7 @@ APPROVED_HELP_CONTENT: dict[str, dict[str, str]] = {
             "स्वयंसेवक दर्ज करता है।"
         ),
         "safety_rules": (
-            "RescueBite AI फोटो या टेक्स्ट से भोजन की सुरक्षा प्रमाणित नहीं करता। भोजन सुरक्षा की "
+            "RePlate AI फोटो या टेक्स्ट से भोजन की सुरक्षा प्रमाणित नहीं करता। भोजन सुरक्षा की "
             "ज़िम्मेदारी डोनर की घोषणा और समय-सीमा पर आधारित है।"
         ),
         "privacy": (
@@ -111,7 +111,7 @@ APPROVED_HELP_CONTENT: dict[str, dict[str, str]] = {
             "स्वयंसेवक पडताळतो."
         ),
         "safety_rules": (
-            "RescueBite AI मजकूर किंवा फोटोवरून अन्नाची सुरक्षितता प्रमाणित करत नाही. सुरक्षितता "
+            "RePlate AI मजकूर किंवा फोटोवरून अन्नाची सुरक्षितता प्रमाणित करत नाही. सुरक्षितता "
             "डोनरच्या घोषणेवर आणि सर्व्हरने तपासलेल्या मुदतीवर अवलंबून असते."
         ),
         "privacy": (

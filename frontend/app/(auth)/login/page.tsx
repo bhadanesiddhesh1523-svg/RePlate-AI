@@ -3,8 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/shell/language-switch";
 import { GoogleSignInButton } from "@/features/auth/google-signin-button";
 
-export default async function LoginPage() {
-  const [tLogin, tApp] = await Promise.all([
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const [params, tLogin, tApp] = await Promise.all([
+    searchParams,
     getTranslations("login"),
     getTranslations("app"),
   ]);
@@ -27,7 +32,7 @@ export default async function LoginPage() {
           </p>
         </div>
 
-        <GoogleSignInButton />
+        <GoogleSignInButton nextPath={params.next} />
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs">
           <Link

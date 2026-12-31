@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ShellRole } from "@/components/shell/nav-config";
-import { EmptyState } from "@/components/ui/state-notice";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AdminReviewPanel } from "@/features/admin/admin-review-panel";
 import { HelpAssistantPanel } from "@/features/ai/help-assistant-panel";
@@ -21,92 +19,90 @@ export async function RoleDashboardView({
 }) {
   const tEmpty = await getTranslations("states.empty");
 
-  const roleEmptyCopy: Record<ShellRole, { title: string; description: string }> = {
-    donor: {
-      title: tEmpty("donorNeedsActionTitle"),
-      description: tEmpty("donorNeedsActionDesc"),
-    },
-    ngo: {
-      title: tEmpty("ngoNeedsActionTitle"),
-      description: tEmpty("ngoNeedsActionDesc"),
-    },
-    volunteer: {
-      title: tEmpty("volunteerNeedsActionTitle"),
-      description: tEmpty("volunteerNeedsActionDesc"),
-    },
-    admin: {
-      title: tEmpty("adminNeedsActionTitle"),
-      description: tEmpty("adminNeedsActionDesc"),
-    },
-  };
-  if (tab === "org" || tab === "profile") {
+  if (tab === "org" || (tab === "profile" && role !== "volunteer")) {
     return <OrgOnboardingPanel />;
   }
+
   if (role === "donor") {
     return (
       <div className="flex flex-col gap-6">
+        {tab === "requests" && (
+          <p className="rounded-[2px] border border-border bg-bg-sunk px-3 py-2 font-mono text-xs text-fg-muted">
+            Incoming NGO requests are shown inline under each published listing below.
+          </p>
+        )}
         <DonorListingsPanel />
-        <NotificationsPanel />
-        <ImpactAnalyticsPanel />
-        <HelpAssistantPanel />
+        {tab !== "listings" && tab !== "requests" && (
+          <>
+            <NotificationsPanel />
+            <ImpactAnalyticsPanel />
+            <HelpAssistantPanel />
+          </>
+        )}
       </div>
     );
   }
+
   if (role === "ngo") {
     return (
       <div className="flex flex-col gap-6">
+        {(tab === "requests" || tab === "deliveries") && (
+          <p className="rounded-[2px] border border-border bg-bg-sunk px-3 py-2 font-mono text-xs text-fg-muted">
+            {tab === "requests"
+              ? "Active requests and reservations appear below the browse grid."
+              : "Active deliveries and handover stubs appear below your confirmed allocations."}
+          </p>
+        )}
         <BrowseDonationsPanel />
-        <NotificationsPanel />
-        <ImpactAnalyticsPanel />
-        <HelpAssistantPanel />
+        {tab !== "requests" && tab !== "deliveries" && (
+          <>
+            <NotificationsPanel />
+            <ImpactAnalyticsPanel />
+            <HelpAssistantPanel />
+          </>
+        )}
       </div>
     );
   }
+
   if (role === "volunteer") {
     return (
       <div className="flex flex-col gap-6">
+        {(tab === "active" || tab === "schedule" || tab === "profile") && (
+          <p className="rounded-[2px] border border-border bg-bg-sunk px-3 py-2 font-mono text-xs text-fg-muted">
+            {tab === "active"
+              ? "Manage your assigned pickups and OTP/QR handovers under Assigned tasks."
+              : "Update your service radius, vehicle availability, and operating window below."}
+          </p>
+        )}
         <VolunteerWorkspacePanel />
-        <NotificationsPanel />
-        <HelpAssistantPanel />
+        {tab !== "active" && tab !== "schedule" && tab !== "profile" && (
+          <>
+            <NotificationsPanel />
+            <HelpAssistantPanel />
+          </>
+        )}
       </div>
     );
   }
-  if (role === "admin" && (tab === "review" || tab === "audit" || tab === "incidents")) {
+
+  if (tab === "review" || tab === "audit" || tab === "incidents") {
     return <AdminReviewPanel />;
   }
-
-  const copy = roleEmptyCopy[role];
 
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <StatusBadge variant="open" label={role.toUpperCase()} />
+            <StatusBadge variant="open" label="ADMIN" />
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight">
-            Needs action now
+            Admin Operations Board
           </h1>
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Role view">
-          {(["donor", "ngo", "volunteer", "admin"] as const).map((r) => (
-            <Link
-              key={r}
-              href={`/dashboard?role=${r}`}
-              className={`inline-flex min-h-11 items-center rounded-[6px] border px-3 text-xs font-semibold capitalize ${
-                r === role
-                  ? "border-ink bg-turmeric text-ink"
-                  : "border-border-strong bg-bg-raised text-fg hover:bg-bg-sunk"
-              }`}
-            >
-              {r}
-            </Link>
-          ))}
+          <p className="text-sm text-fg-muted">{tEmpty("adminNeedsActionDesc")}</p>
         </div>
       </section>
-
-      <EmptyState title={copy.title} description={copy.description} />
 
       <AdminReviewPanel />
       <NotificationsPanel />

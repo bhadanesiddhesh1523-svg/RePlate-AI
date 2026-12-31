@@ -6,8 +6,8 @@ import { DemoWorkspace } from "@/features/demo/demo-workspace";
 const VALID_ROLES = new Set<ShellRole>(["donor", "ngo", "volunteer", "admin"]);
 
 export const metadata = {
-  title: "Interactive DEMO — RescueBite AI",
-  description: "Explore RescueBite AI workflows using clearly labelled synthetic DEMO records.",
+  title: "Interactive DEMO — RePlate AI",
+  description: "Explore RePlate AI workflows using clearly labelled synthetic DEMO records.",
 };
 
 export default async function DemoPage({

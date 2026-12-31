@@ -5,6 +5,7 @@ from typing import Any
 
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -70,8 +71,8 @@ class AuthService:
     ) -> tuple[AuthSessionResponse, str, str]:
         """Verify Google credential, link/create user by sub, and issue session tokens."""
         settings = get_settings()
-        google_client_id = settings.GOOGLE_CLIENT_ID.strip()
-        if not google_client_id or google_client_id.startswith("replace_me"):
+        google_client_id = settings.configured_google_client_id
+        if google_client_id is None:
             raise AppError(
                 code="GOOGLE_AUTH_NOT_CONFIGURED",
                 message=(
@@ -121,20 +122,83 @@ class AuthService:
             user = await self.repo.get_user_by_id(account.user_id)
             if user is None:
                 raise AppError(code="USER_NOT_FOUND", message="User not found.", status_code=401)
+            if not user.avatar_url and avatar_url:
+                user.avatar_url = str(avatar_url)
         else:
             existing_user = await self.repo.get_user_by_email(email)
             if existing_user is not None:
-                await self.repo.link_google_account(
-                    user_id=existing_user.id, provider_subject=sub
+                existing_google = await self.repo.get_account_by_user_and_provider(
+                    existing_user.id, "google"
                 )
+                if existing_google is not None and existing_google.provider_subject != sub:
+                    raise AppError(
+                        code="ACCOUNT_PROVIDER_CONFLICT",
+                        message=(
+                            "This email is already linked to a different Google account."
+                        ),
+                        status_code=409,
+                    )
+                if existing_google is None:
+                    try:
+                        await self.repo.link_google_account(
+                            user_id=existing_user.id, provider_subject=sub
+                        )
+                    except IntegrityError as exc:
+                        await self.session.rollback()
+                        linked = await self.repo.get_account_by_provider("google", sub)
+                        if linked is None or linked.user_id != existing_user.id:
+                            raise AppError(
+                                code="ACCOUNT_PROVIDER_CONFLICT",
+                                message=(
+                                    "Could not link this Google account due to a conflict."
+                                ),
+                                status_code=409,
+                            ) from exc
                 user = existing_user
+                if not user.avatar_url and avatar_url:
+                    user.avatar_url = str(avatar_url)
             else:
-                user = await self.repo.create_user_with_google(
-                    provider_subject=sub,
-                    email=email,
-                    display_name=display_name,
-                    avatar_url=str(avatar_url) if avatar_url else None,
-                )
+                try:
+                    user = await self.repo.create_user_with_google(
+                        provider_subject=sub,
+                        email=email,
+                        display_name=display_name,
+                        avatar_url=str(avatar_url) if avatar_url else None,
+                    )
+                except IntegrityError as exc:
+                    # Handle concurrent first-time sign-in for the same Google sub/email safely
+                    await self.session.rollback()
+                    raced_account = await self.repo.get_account_by_provider("google", sub)
+                    if raced_account is not None:
+                        raced_user = await self.repo.get_user_by_id(raced_account.user_id)
+                        if raced_user is None:
+                            raise AppError(
+                                code="USER_NOT_FOUND", message="User not found.", status_code=401
+                            ) from exc
+                        user = raced_user
+                    else:
+                        raced_user = await self.repo.get_user_by_email(email)
+                        if raced_user is None:
+                            raise AppError(
+                                code="USER_CREATE_CONFLICT",
+                                message="Could not complete sign-in. Please retry.",
+                                status_code=409,
+                            ) from exc
+                        existing_google = await self.repo.get_account_by_user_and_provider(
+                            raced_user.id, "google"
+                        )
+                        if (
+                            existing_google is not None
+                            and existing_google.provider_subject != sub
+                        ):
+                            raise AppError(
+                                code="ACCOUNT_PROVIDER_CONFLICT",
+                                message=(
+                                    "This email is already linked to a different Google account."
+                                ),
+                                status_code=409,
+                            ) from exc
+                        user = raced_user
 
         if user.status != "active":
             raise AppError(

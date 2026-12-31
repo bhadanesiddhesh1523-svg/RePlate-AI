@@ -36,7 +36,7 @@ export default function StyleguidePage() {
           </span>
         </div>
         <h1 className="font-display text-4xl font-extrabold tracking-tight">
-          RescueBite <span className="font-mono text-lg font-semibold">AI</span> — Design Foundation
+          RePlate <span className="font-mono text-lg font-semibold">AI</span> — Design Foundation
         </h1>
         <p className="max-w-prose text-base text-fg-muted">
           Every Meal Matters. All specimens below use DEMO data only.

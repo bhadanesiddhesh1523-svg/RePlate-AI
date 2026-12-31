@@ -14,7 +14,7 @@ from app.core.errors import AppError, ErrorDetail, ErrorEnvelope
 from app.core.logging import request_id_ctx
 from app.core.rate_limit import api_general_limiter, extract_general_rate_limit_key
 
-access_logger = logging.getLogger("rescuebite.access")
+access_logger = logging.getLogger("replate.access")
 
 _VALID_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._\-]{1,64}$")
 

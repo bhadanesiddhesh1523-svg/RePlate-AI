@@ -41,7 +41,7 @@ async def health() -> HealthResponse:
     settings = get_settings()
     return HealthResponse(
         status="ok",
-        service="rescuebite-api",
+        service="replate-api",
         environment=settings.APP_ENV,
         server_time=datetime.now(UTC),
     )

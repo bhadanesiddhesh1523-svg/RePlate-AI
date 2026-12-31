@@ -23,14 +23,14 @@ export default async function DashboardShellPage({
       activeNavId={params.tab}
       headerAction={
         <Link
-          href="/login"
+          href={`/demo?role=${role}`}
           className="inline-flex min-h-11 items-center rounded-[6px] border-[1.5px] border-border-strong bg-bg px-3 text-xs font-semibold text-fg hover:bg-bg-sunk"
         >
-          Sign in
+          DEMO
         </Link>
       }
     >
-      <DashboardAuthGate role={role}>
+      <DashboardAuthGate role={role} tab={params.tab}>
         <RoleDashboardView role={role} tab={params.tab} />
       </DashboardAuthGate>
     </AppShell>

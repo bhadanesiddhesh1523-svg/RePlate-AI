@@ -23,6 +23,15 @@ class AuthRepository:
         )
         return (await self.session.execute(stmt)).scalar_one_or_none()
 
+    async def get_account_by_user_and_provider(
+        self, user_id: uuid.UUID, provider: str
+    ) -> AuthAccount | None:
+        stmt = select(AuthAccount).where(
+            AuthAccount.user_id == user_id,
+            AuthAccount.provider == provider,
+        )
+        return (await self.session.execute(stmt)).scalar_one_or_none()
+
     async def get_user_by_id(self, user_id: uuid.UUID) -> User | None:
         return await self.session.get(User, user_id)
 

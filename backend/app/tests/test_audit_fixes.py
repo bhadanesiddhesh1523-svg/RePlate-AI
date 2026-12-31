@@ -194,3 +194,144 @@ def test_presigned_upload_rejects_http_endpoint_in_production() -> None:
     )
     assert presigned.storage_configured is False
     assert presigned.upload_url is None
+
+
+def test_auth_config_endpoint_never_leaks_client_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "replace_me")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "super-secret-oauth-value-123456")
+    get_settings.cache_clear()
+    client = TestClient(create_app())
+
+    unconf = client.get("/api/v1/auth/config")
+    assert unconf.status_code == 200
+    assert unconf.json() == {"google_enabled": False, "google_client_id": None}
+    assert "super-secret-oauth-value" not in unconf.text
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "1234567890-abc.apps.googleusercontent.com")
+    get_settings.cache_clear()
+    conf = client.get("/api/v1/auth/config")
+    assert conf.status_code == 200
+    assert conf.json() == {
+        "google_enabled": True,
+        "google_client_id": "1234567890-abc.apps.googleusercontent.com",
+    }
+    assert "super-secret-oauth-value" not in conf.text
+
+
+def test_jwt_secret_key_alias_supported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("JWT_SIGNING_KEY", raising=False)
+    monkeypatch.setenv("JWT_SECRET_KEY", "s" * 40)
+    settings = Settings(_env_file=None)
+    assert settings.JWT_SIGNING_KEY == "s" * 40
+
+    explicit = Settings(
+        _env_file=None,
+        JWT_SIGNING_KEY="k" * 40,
+    )
+    assert explicit.JWT_SIGNING_KEY == "k" * 40
+
+
+@pytest.mark.anyio
+async def test_google_auth_rejects_conflicting_google_sub_for_existing_email(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from app.services.auth_service import AuthService
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "1234567890-abc.apps.googleusercontent.com")
+    get_settings.cache_clear()
+
+    existing_user = SimpleNamespace(
+        id=uuid.uuid4(),
+        email="owner@example.org",
+        display_name="Owner",
+        avatar_url=None,
+        status="active",
+        last_login_at=None,
+    )
+    existing_google = SimpleNamespace(provider="google", provider_subject="original-sub")
+
+    fake_session = MagicMock()
+    svc = AuthService(
+        fake_session,
+        google_verifier=lambda _cred, _cid: {
+            "sub": "different-attacker-sub",
+            "email": "owner@example.org",
+            "email_verified": True,
+            "name": "Owner",
+        },
+    )
+    svc.repo.get_account_by_provider = AsyncMock(return_value=None)  # type: ignore[method-assign]
+    svc.repo.get_user_by_email = AsyncMock(return_value=existing_user)  # type: ignore[method-assign]
+    svc.repo.get_account_by_user_and_provider = AsyncMock(  # type: ignore[method-assign]
+        return_value=existing_google
+    )
+
+    with pytest.raises(AppError) as exc_info:
+        await svc.sign_in_with_google("valid-token-value-12345")
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.code == "ACCOUNT_PROVIDER_CONFLICT"
+
+
+@pytest.mark.anyio
+async def test_google_auth_recovers_from_concurrent_integrity_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy.exc import IntegrityError
+
+    from app.services.auth_service import AuthService
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "1234567890-abc.apps.googleusercontent.com")
+    get_settings.cache_clear()
+
+    uid = uuid.uuid4()
+    raced_account = SimpleNamespace(user_id=uid, provider="google", provider_subject="race-sub")
+    raced_user = SimpleNamespace(
+        id=uid,
+        email="race@example.org",
+        display_name="Race User",
+        avatar_url=None,
+        preferred_language="en",
+        is_platform_admin=False,
+        status="active",
+        last_login_at=None,
+    )
+
+    fake_session = MagicMock()
+    fake_session.rollback = AsyncMock()
+    fake_session.commit = AsyncMock()
+
+    svc = AuthService(
+        fake_session,
+        google_verifier=lambda _cred, _cid: {
+            "sub": "race-sub",
+            "email": "race@example.org",
+            "email_verified": True,
+            "name": "Race User",
+        },
+    )
+    svc.repo.get_account_by_provider = AsyncMock(  # type: ignore[method-assign]
+        side_effect=[None, raced_account]
+    )
+    svc.repo.get_user_by_email = AsyncMock(return_value=None)  # type: ignore[method-assign]
+    svc.repo.create_user_with_google = AsyncMock(  # type: ignore[method-assign]
+        side_effect=IntegrityError("INSERT", {}, Exception("duplicate key"))
+    )
+    svc.repo.get_user_by_id = AsyncMock(return_value=raced_user)  # type: ignore[method-assign]
+    svc.repo.create_refresh_session = AsyncMock()  # type: ignore[method-assign]
+    svc.repo.list_active_memberships = AsyncMock(return_value=[])  # type: ignore[method-assign]
+    svc.repo.get_volunteer_profile = AsyncMock(return_value=None)  # type: ignore[method-assign]
+
+    auth_resp, access_token, raw_refresh = await svc.sign_in_with_google("valid-token-value-12345")
+    assert auth_resp.user.email == "race@example.org"
+    assert access_token
+    assert raw_refresh
+    fake_session.rollback.assert_awaited_once()
+    fake_session.commit.assert_awaited_once()

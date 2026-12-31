@@ -209,6 +209,12 @@ export function DonorListingsPanel() {
   const collectedTotal = allocations
     .filter((a) => ["collected", "distributed"].includes(a.status))
     .reduce((sum, a) => sum + Number(a.quantity), 0);
+  const distributedTotal = allocations
+    .filter((a) => a.status === "distributed")
+    .reduce((sum, a) => sum + Number(a.quantity), 0);
+  const hasDistributed = allocations.some((a) => a.status === "distributed");
+  const uniqueUnits = Array.from(new Set(listings.map((l) => l.unit)));
+  const ledgerUnit = uniqueUnits.length === 1 ? uniqueUnits[0] : uniqueUnits.length === 0 ? "kg" : "mixed";
 
   return (
     <div className="flex flex-col gap-6">
@@ -224,8 +230,15 @@ export function DonorListingsPanel() {
           requested={requestedTotal}
           allocated={allocatedTotal}
           collected={collectedTotal}
-          unit="kg"
+          distributed={hasDistributed ? distributedTotal : undefined}
+          unit={ledgerUnit}
         />
+        {uniqueUnits.length > 1 && (
+          <p className="text-xs text-fg-muted">
+            Note: listings use multiple units ({uniqueUnits.join(", ")}). Check individual
+            tickets for exact unit quantities.
+          </p>
+        )}
       </div>
 
       {error && <ErrorState title="Action could not be completed." description={error} />}

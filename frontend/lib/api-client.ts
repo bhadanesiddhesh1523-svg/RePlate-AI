@@ -1,6 +1,14 @@
 const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const NO_REFRESH_PATHS = new Set([
+  "/api/v1/auth/google",
+  "/api/v1/auth/refresh",
+  "/api/v1/auth/logout",
+  "/api/v1/auth/config",
+]);
 
-function getCookieValue(name: string): string | null {
+let refreshPromise: Promise<boolean> | null = null;
+
+export function getCookieValue(name: string): string | null {
   if (typeof document === "undefined") return null;
   const prefix = `${name}=`;
   for (const part of document.cookie.split(";")) {
@@ -10,6 +18,32 @@ function getCookieValue(name: string): string | null {
     }
   }
   return null;
+}
+
+export function hasCsrfSessionHint(): boolean {
+  return Boolean(getCookieValue("rb_csrf"));
+}
+
+async function tryRefreshSession(): Promise<boolean> {
+  const csrf = getCookieValue("rb_csrf");
+  if (!csrf) return false;
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch("/api/v1/auth/refresh", {
+          method: "POST",
+          headers: { "X-CSRF-Token": csrf },
+          credentials: "include",
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
 }
 
 export interface ApiErrorPayload {
@@ -40,7 +74,8 @@ export class ApiError extends Error {
 
 export async function apiFetch<T>(
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  _retriedAfterRefresh = false
 ): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
@@ -62,6 +97,18 @@ export async function apiFetch<T>(
     headers,
     credentials: "include",
   });
+
+  if (
+    res.status === 401 &&
+    !_retriedAfterRefresh &&
+    !NO_REFRESH_PATHS.has(path) &&
+    hasCsrfSessionHint()
+  ) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return apiFetch<T>(path, init, true);
+    }
+  }
 
   if (!res.ok) {
     let message = `Request failed with status ${res.status}.`;

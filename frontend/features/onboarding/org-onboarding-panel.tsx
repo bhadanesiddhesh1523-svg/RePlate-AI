@@ -161,7 +161,7 @@ export function OrgOnboardingPanel() {
                   {org.legal_name} · {org.city}, {org.state}
                 </p>
                 {org.type === "ngo" && org.verification_status !== "approved" && (
-                  <p className="text-xs font-medium text-chili">
+                  <p className="text-xs font-medium text-[var(--danger-text)]">
                     Unverified NGOs cannot request surplus food until approved by an admin.
                   </p>
                 )}

@@ -1,4 +1,4 @@
-# DEPLOYMENT_RUNBOOK.md — RescueBite AI
+# DEPLOYMENT_RUNBOOK.md — RePlate AI
 
 > Phase 11 Deployment Runbook & Rollback Plan.  
 > Production readiness MUST NOT be claimed until all smoke tests pass against the deployed environment, Phase 10 security/UAT gates pass, and every item in `docs/SAFETY_AND_COMPLIANCE.md` §6 (Pilot Gate) is satisfied.
@@ -24,7 +24,7 @@ Never commit `.env` or secret values. Set these in the hosting provider's secret
 ### Backend (`FastAPI`)
 - `APP_ENV` (`production`)
 - `APP_SECRET_KEY` (unique random ≥32 chars; `replace_me*` rejected in staging/production)
-- `JWT_SIGNING_KEY` (unique random ≥32 chars; `replace_me*` rejected)
+- `JWT_SIGNING_KEY` (unique random ≥32 chars; `replace_me*` rejected; alias `JWT_SECRET_KEY` is also accepted if `JWT_SIGNING_KEY` is unset)
 - `JWT_ALGORITHM` (`HS256`)
 - `ACCESS_TOKEN_MINUTES` (`15`)
 - `REFRESH_TOKEN_DAYS` (`14`)

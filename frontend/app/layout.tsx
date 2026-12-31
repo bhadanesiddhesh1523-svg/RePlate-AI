@@ -10,8 +10,8 @@ import {
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RescueBite AI",
-  description: "Every Meal Matters.",
+  title: "RePlate AI",
+  description: "Smart Food Waste Redistribution. Every Meal Matters.",
 };
 
 export default async function RootLayout({

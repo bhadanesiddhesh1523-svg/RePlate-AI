@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/ui/state-notice";
@@ -84,6 +84,9 @@ export function ListingForm({
   const tErr = useTranslations("states.error");
   const tOk = useTranslations("states.success");
   const tConfirm = useTranslations("states.confirm");
+  const activeLocale = useLocale();
+  const assistantLanguage: "en" | "hi" | "mr" =
+    activeLocale === "hi" || activeLocale === "mr" ? activeLocale : "en";
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [draftId, setDraftId] = useState<string | null>(editingListing?.id ?? null);
   const [ticketCode, setTicketCode] = useState<string | null>(editingListing?.ticket_code ?? null);
@@ -170,7 +173,10 @@ export function ListingForm({
 
   const isPublished = lifecycleStatus === "published";
 
-  const saveDraftOrChanges = async (e?: FormEvent): Promise<string | null> => {
+  const saveDraftOrChanges = async (
+    e?: FormEvent,
+    keepSaving = false
+  ): Promise<string | null> => {
     if (e) e.preventDefault();
     if (!donorOrgId) {
       setError("Select an approved donor organization before saving a listing.");
@@ -253,7 +259,7 @@ export function ListingForm({
       setError(err instanceof Error ? err.message : tErr("saveListingDesc"));
       return null;
     } finally {
-      setSaving(false);
+      if (!keepSaving) setSaving(false);
     }
   };
 
@@ -261,7 +267,7 @@ export function ListingForm({
     setSaving(true);
     setError(null);
     try {
-      const id = await saveDraftOrChanges();
+      const id = await saveDraftOrChanges(undefined, true);
       if (!id) return;
       const published = await apiFetch<DonationRecord>(`/api/v1/donations/${id}/publish`, {
         method: "POST",
@@ -321,7 +327,7 @@ export function ListingForm({
     try {
       const res = await apiFetch<AiDraftResponse>("/api/v1/ai/listing-assist", {
         method: "POST",
-        body: JSON.stringify({ notes: aiNotes, language: "en" }),
+        body: JSON.stringify({ notes: aiNotes, language: assistantLanguage }),
       });
       if (res.draft.title) setTitle(res.draft.title);
       if (res.draft.description) setDescription(res.draft.description);
@@ -601,7 +607,7 @@ export function ListingForm({
                 className="min-h-11 text-sm text-fg"
               />
               <p className="text-xs text-fg-muted">
-                Photos help NGOs plan transport containers. RescueBite AI never inspects or verifies food from an image.
+                Photos help NGOs plan transport containers. RePlate AI never inspects or verifies food from an image.
               </p>
               {uploadInfo && <p className="font-mono text-xs text-fg">{uploadInfo}</p>}
             </div>

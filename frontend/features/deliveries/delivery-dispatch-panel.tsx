@@ -133,14 +133,17 @@ export function DeliveryDispatchPanel({
   const handleCreateDelivery = async (allocationId: string) => {
     setError(null);
     setNotice(null);
-    const volunteerId = selectedVol[allocationId] || volunteers[0]?.user_id;
+    const hasSelection = Object.prototype.hasOwnProperty.call(selectedVol, allocationId);
+    const volunteerId = hasSelection
+      ? selectedVol[allocationId] || null
+      : volunteers[0]?.user_id ?? null;
     try {
       await apiFetch("/api/v1/deliveries", {
         method: "POST",
         body: JSON.stringify({
           allocation_id: allocationId,
           collector_type: volunteerId ? "volunteer" : "ngo_staff",
-          volunteer_id: volunteerId ?? null,
+          volunteer_id: volunteerId,
         }),
       });
       setNotice(tOk("deliveryAssigned"));
@@ -244,6 +247,7 @@ export function DeliveryDispatchPanel({
                     }
                     className="min-h-11 rounded-[6px] border border-border-strong bg-bg px-2 text-sm"
                   >
+                    <option value="">NGO staff (self-pickup)</option>
                     {volunteers.map((v) => (
                       <option key={v.user_id} value={v.user_id}>
                         {v.display_name} ({v.service_radius_km} km
@@ -253,7 +257,11 @@ export function DeliveryDispatchPanel({
                   </select>
                 )}
                 <Button size="sm" onClick={() => void handleCreateDelivery(alloc.id)}>
-                  {volunteers.length > 0 ? "Assign volunteer" : "Dispatch as NGO staff"}
+                  {((Object.prototype.hasOwnProperty.call(selectedVol, alloc.id)
+                    ? selectedVol[alloc.id]
+                    : volunteers[0]?.user_id) ?? "")
+                    ? "Assign volunteer"
+                    : "Dispatch as NGO staff"}
                 </Button>
               </div>
             </div>
@@ -330,7 +338,8 @@ export function DeliveryDispatchPanel({
                         }
                         className="min-h-11 rounded-[6px] border border-border-strong bg-bg px-2 text-sm"
                       >
-                        {volunteers.map((v) => (
+                        <option value="">NGO staff (self-pickup)</option>
+                    {volunteers.map((v) => (
                           <option key={v.user_id} value={v.user_id}>
                             {v.display_name}
                           </option>

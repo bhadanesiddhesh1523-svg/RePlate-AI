@@ -10,7 +10,7 @@ def test_health_endpoint() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "ok"
-    assert data["service"] == "rescuebite-api"
+    assert data["service"] == "replate-api"
     assert "server_time" in data
     assert response.headers.get("X-Request-ID")
 

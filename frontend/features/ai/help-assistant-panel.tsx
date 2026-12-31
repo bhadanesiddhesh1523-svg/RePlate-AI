@@ -56,7 +56,7 @@ export function HelpAssistantPanel() {
             Platform help assistant
           </h2>
           <p className="text-xs text-fg-muted">
-            Answers from approved RescueBite rules (en / hi / mr). Never checks food safety or shares private records.
+            Answers from approved RePlate rules (en / hi / mr). Never checks food safety or shares private records.
           </p>
         </div>
         <select
@@ -74,7 +74,7 @@ export function HelpAssistantPanel() {
       <form onSubmit={handleAsk} className="mt-3 flex flex-wrap items-end gap-2">
         <div className="min-w-56 flex-1">
           <Input
-            label="Ask how RescueBite works"
+            label="Ask how RePlate works"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. How do handover OTP codes work?"

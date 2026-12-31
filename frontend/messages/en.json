@@ -4,7 +4,7 @@
     "status": "source_copy"
   },
   "app": {
-    "name": "RescueBite",
+    "name": "RePlate",
     "aiTag": "AI",
     "tagline": "Every Meal Matters.",
     "foundationNotice": "Pilot in preparation — Nashik. Demo data shown."
@@ -54,7 +54,7 @@
   "landing": {
     "eyebrow": "Deadline-aware food rescue coordination",
     "h1": "Food has a deadline. We keep track of it.",
-    "sub": "RescueBite AI helps restaurants, canteens and caterers hand surplus food to verified NGOs through volunteers, with every step recorded.",
+    "sub": "RePlate AI helps restaurants, canteens and caterers hand surplus food to verified NGOs through volunteers, with every step recorded.",
     "ctaDonor": "List surplus food",
     "ctaNgo": "Find food to collect",
     "ctaVolunteer": "Volunteer for pickups",
@@ -175,7 +175,7 @@
       "markNotificationReadDesc": "Couldn't mark the notification as read. Try again.",
       "loadAnalyticsDesc": "Couldn't load verified coordination metrics. Retry shortly.",
       "googleConfigTitle": "Google sign-in is not configured.",
-      "googleConfigDesc": "Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in frontend/.env and GOOGLE_CLIENT_ID in backend/.env.",
+      "googleConfigDesc": "Set NEXT_PUBLIC_GOOGLE_CLIENT_ID in frontend/.env.local (or frontend/.env) and GOOGLE_CLIENT_ID in backend/.env.",
       "googleNoCredential": "Google did not return a sign-in credential. Try signing in again.",
       "googleFailedTitle": "Sign-in could not be completed.",
       "googleFailedDesc": "Verify your Google account and try signing in again."
@@ -205,7 +205,7 @@
       "geocodeResolved": "Coarse area resolved: {area}. Review the coordinates and save your profile."
     },
     "confirm": {
-      "donorDeclaration": "I confirm that the food details, preparation time, and last-consumption deadline are accurate and that the food has been stored hygienically. RescueBite AI does not inspect or certify food.",
+      "donorDeclaration": "I confirm that the food details, preparation time, and last-consumption deadline are accurate and that the food has been stored hygienically. RePlate AI does not inspect or certify food.",
       "cancelListing": "Cancel listing? Active allocations will be stopped and affected parties notified.",
       "closeListing": "Close listing? No new requests will be accepted, while existing allocations remain tracked.",
       "releaseAllocation": "Release this reservation? The reserved quantity will return to the listing immediately.",

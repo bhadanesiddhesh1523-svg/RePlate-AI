@@ -1,10 +1,10 @@
-# RescueBite AI
+# RePlate AI
 
 **Every Meal Matters.**
 
-A deadline-aware food rescue coordination platform. Donors list surplus food with a declared last-consumption time; verified NGOs request it and are allocated quantities; volunteers collect it; every handover is recorded.
+A deadline-aware smart food waste redistribution platform. Donors list surplus food with a declared last-consumption time; verified NGOs request it and are allocated quantities; volunteers collect it; every handover is recorded.
 
-> **Status: pre-build.** This repository currently holds the specification only: product, design, architecture, data model, safety rules, test plan, and phase prompts. No application code exists yet. No partner organizations, approvals, or impact figures are claimed.
+> **Status: implemented (pilot in preparation).** No real partner organizations, approvals, or impact figures are claimed. Seed data is labelled `DEMO` and blocked in staging/production.
 
 ## Document map
 
@@ -26,9 +26,9 @@ A deadline-aware food rescue coordination platform. Donors list surplus food wit
 | `docs/prompts/` | Copy-paste prompts: preamble + one file per phase + specialist prompts |
 | `docs/research/` | Original R&D report (archived) and a list of what changed |
 
-## Local development (Phase 1+)
+## Local development
 
-Copy `.env.example` to `.env` in both `backend/` and `frontend/` before starting.
+Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local` before starting. Set matching `GOOGLE_CLIENT_ID` (backend) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (frontend) from Google Cloud Console (Web application OAuth 2.0 Client ID) with authorized JavaScript origin `http://localhost:3000`.
 
 ### Backend (FastAPI, Python 3.12+)
 ```bash

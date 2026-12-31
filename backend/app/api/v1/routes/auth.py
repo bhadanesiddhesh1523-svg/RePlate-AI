@@ -16,6 +16,7 @@ from app.models.identity import Consent, User
 from app.schemas.auth import (
     AccountDeletionRequest,
     AccountDeletionResponse,
+    AuthConfigResponse,
     AuthSessionResponse,
     GoogleAuthRequest,
     MeResponse,
@@ -69,6 +70,17 @@ def _clear_auth_cookies(response: Response) -> None:
     response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/api/v1")
     response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/api/v1/auth")
     response.delete_cookie(key=CSRF_COOKIE_NAME, path="/")
+
+
+@router.get("/auth/config", response_model=AuthConfigResponse)
+async def get_auth_config() -> AuthConfigResponse:
+    """Return public OAuth configuration status (never exposes client secret)."""
+    settings = get_settings()
+    client_id = settings.configured_google_client_id
+    return AuthConfigResponse(
+        google_enabled=client_id is not None,
+        google_client_id=client_id,
+    )
 
 
 @router.post(

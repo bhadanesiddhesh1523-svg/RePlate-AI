@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "RescueBite AI API",
+    "title": "RePlate AI API",
     "version": "0.1.0"
   },
   "paths": {
@@ -64,6 +64,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DemoSnapshotResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/config": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get Auth Config",
+        "description": "Return public OAuth configuration status (never exposes client secret).",
+        "operationId": "get_auth_config_api_v1_auth_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfigResponse"
                 }
               }
             }
@@ -4012,6 +4034,32 @@
           "created_at"
         ],
         "title": "AuditLogResponse"
+      },
+      "AuthConfigResponse": {
+        "properties": {
+          "google_enabled": {
+            "type": "boolean",
+            "title": "Google Enabled"
+          },
+          "google_client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Client Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "google_enabled",
+          "google_client_id"
+        ],
+        "title": "AuthConfigResponse",
+        "description": "Public OAuth configuration status (never includes secrets)."
       },
       "AuthSessionResponse": {
         "properties": {

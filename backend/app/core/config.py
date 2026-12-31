@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,7 +17,11 @@ class Settings(BaseSettings):
 
     APP_ENV: Literal["development", "test", "staging", "production"] = "development"
     APP_SECRET_KEY: str = Field(default="replace_me_dev_secret_key_min_32_chars", min_length=16)
-    JWT_SIGNING_KEY: str = Field(default="replace_me_jwt_signing_key_min_32_chars", min_length=16)
+    JWT_SIGNING_KEY: str = Field(
+        default="replace_me_jwt_signing_key_min_32_chars",
+        min_length=16,
+        validation_alias=AliasChoices("JWT_SIGNING_KEY", "JWT_SECRET_KEY"),
+    )
     JWT_ALGORITHM: Literal["HS256", "HS384", "HS512"] = "HS256"
     ACCESS_TOKEN_MINUTES: int = Field(default=15, ge=1, le=120)
     REFRESH_TOKEN_DAYS: int = Field(default=14, ge=1, le=90)
@@ -52,7 +56,7 @@ class Settings(BaseSettings):
     OBJECT_STORAGE_BUCKET: str = ""
     OBJECT_STORAGE_REGION: str = "auto"
     GEOCODING_PROVIDER: str = ""
-    GEOCODING_USER_AGENT: str = "RescueBiteAI/0.1 (contact@rescuebite.local)"
+    GEOCODING_USER_AGENT: str = "RePlateAI/0.1 (contact@replate.local)"
     EMAIL_PROVIDER_API_KEY: str = ""
     SENTRY_DSN: str = ""
 
@@ -95,6 +99,19 @@ class Settings(BaseSettings):
             if "localhost" in self.BACKEND_ORIGIN or "127.0.0.1" in self.BACKEND_ORIGIN:
                 raise ValueError("BACKEND_ORIGIN cannot reference localhost in production")
         return self
+
+    @property
+    def configured_google_client_id(self) -> str | None:
+        """Return trimmed Google OAuth client ID if configured with a real value."""
+        value = self.GOOGLE_CLIENT_ID.strip()
+        if not value or value.startswith("replace_me") or value.startswith("your_"):
+            return None
+        return value
+
+    @property
+    def google_auth_enabled(self) -> bool:
+        """Return True when Google OAuth client ID is configured."""
+        return self.configured_google_client_id is not None
 
     @property
     def cors_origins(self) -> list[str]:

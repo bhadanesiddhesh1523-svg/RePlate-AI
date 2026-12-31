@@ -33,9 +33,49 @@ export interface paths {
         };
         /**
          * Readiness check
-         * @description Verify database connectivity via SELECT 1 when DATABASE_URL is configured.
+         * @description Verify database connectivity via SELECT 1 with short timeout and brief TTL cache.
          */
         get: operations["ready_api_v1_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Snapshot
+         * @description Return read-only, strictly DEMO-labelled data for the localhost /demo showcase.
+         */
+        get: operations["get_demo_snapshot_api_v1_demo_snapshot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Auth Config
+         * @description Return public OAuth configuration status (never exposes client secret).
+         */
+        get: operations["get_auth_config_api_v1_auth_config_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1322,6 +1362,16 @@ export interface components {
             created_at: string;
         };
         /**
+         * AuthConfigResponse
+         * @description Public OAuth configuration status (never includes secrets).
+         */
+        AuthConfigResponse: {
+            /** Google Enabled */
+            google_enabled: boolean;
+            /** Google Client Id */
+            google_client_id: string | null;
+        };
+        /**
          * AuthSessionResponse
          * @description Session response returned after Google sign-in or refresh.
          */
@@ -1550,6 +1600,174 @@ export interface components {
             uncertainty_note: string;
             /** Evaluation Plan */
             evaluation_plan: string;
+        };
+        /** DemoAllocationItem */
+        DemoAllocationItem: {
+            /** Id */
+            id: string;
+            /** Listing Id */
+            listing_id: string;
+            /** Ticket Code */
+            ticket_code: string;
+            /** Ngo Name */
+            ngo_name: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+            /** Status */
+            status: string;
+        };
+        /** DemoDeliveryItem */
+        DemoDeliveryItem: {
+            /** Id */
+            id: string;
+            /** Ticket Code */
+            ticket_code: string;
+            /** Listing Title */
+            listing_title: string;
+            /** Pickup Area Label */
+            pickup_area_label: string;
+            /** Dropoff Area Label */
+            dropoff_area_label: string;
+            /** Status */
+            status: string;
+            /** Collector Type */
+            collector_type: string;
+        };
+        /** DemoListingItem */
+        DemoListingItem: {
+            /** Id */
+            id: string;
+            /** Ticket Code */
+            ticket_code: string;
+            /** Donor Org Id */
+            donor_org_id: string;
+            /** Donor Name */
+            donor_name: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Category */
+            category: string;
+            /** Diet Type */
+            diet_type: string;
+            /** Quantity Total */
+            quantity_total: number;
+            /** Quantity Available */
+            quantity_available: number;
+            /** Unit */
+            unit: string;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Fulfilment Status */
+            fulfilment_status: string;
+            /** Urgency Level */
+            urgency_level: string;
+            /** Area Label */
+            area_label: string;
+            /** Public Lat */
+            public_lat: number | null;
+            /** Public Lon */
+            public_lon: number | null;
+            /**
+             * Pickup Start At
+             * Format: date-time
+             */
+            pickup_start_at: string;
+            /**
+             * Pickup End At
+             * Format: date-time
+             */
+            pickup_end_at: string;
+            /**
+             * Declared Last Consumption At
+             * Format: date-time
+             */
+            declared_last_consumption_at: string;
+            /** Storage Condition */
+            storage_condition: string | null;
+            /** Allergens */
+            allergens: string[];
+            /** Handling Declaration */
+            handling_declaration: boolean;
+            /**
+             * Is Demo
+             * @default true
+             */
+            is_demo: boolean;
+        };
+        /** DemoOrgSummary */
+        DemoOrgSummary: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Display Name */
+            display_name: string;
+            /** Area Label */
+            area_label: string;
+            /** Public Lat */
+            public_lat: number | null;
+            /** Public Lon */
+            public_lon: number | null;
+            /** Verification Status */
+            verification_status: string;
+        };
+        /** DemoRequestItem */
+        DemoRequestItem: {
+            /** Id */
+            id: string;
+            /** Listing Id */
+            listing_id: string;
+            /** Ticket Code */
+            ticket_code: string;
+            /** Ngo Name */
+            ngo_name: string;
+            /** Requested Quantity */
+            requested_quantity: number;
+            /** Unit */
+            unit: string;
+            /** Status */
+            status: string;
+            /** Message */
+            message: string | null;
+        };
+        /** DemoSnapshotResponse */
+        DemoSnapshotResponse: {
+            /**
+             * Is Demo
+             * @default true
+             */
+            is_demo: boolean;
+            /** Notice */
+            notice: string;
+            /** Cached */
+            cached: boolean;
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+            /** Donors */
+            donors: components["schemas"]["DemoOrgSummary"][];
+            /** Ngos */
+            ngos: components["schemas"]["DemoOrgSummary"][];
+            /** Volunteer Count */
+            volunteer_count: number;
+            /** Listings */
+            listings: components["schemas"]["DemoListingItem"][];
+            /** Requests */
+            requests: components["schemas"]["DemoRequestItem"][];
+            /** Allocations */
+            allocations: components["schemas"]["DemoAllocationItem"][];
+            /** Deliveries */
+            deliveries: components["schemas"]["DemoDeliveryItem"][];
+            /** Ledger */
+            ledger: {
+                [key: string]: number;
+            };
         };
         /** DonationCreateRequest */
         DonationCreateRequest: {
@@ -2609,6 +2827,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyResponse"];
+                };
+            };
+        };
+    };
+    get_demo_snapshot_api_v1_demo_snapshot_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoSnapshotResponse"];
+                };
+            };
+        };
+    };
+    get_auth_config_api_v1_auth_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthConfigResponse"];
                 };
             };
         };

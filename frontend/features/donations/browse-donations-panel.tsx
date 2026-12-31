@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { RescueMap } from "@/components/rescue/rescue-map";
 import { RescueTicket } from "@/components/rescue/rescue-ticket";
 import type { UrgencyLevel } from "@/components/rescue/rescue-clock";
@@ -103,6 +103,9 @@ export function BrowseDonationsPanel({ ngoOrgId }: { ngoOrgId?: string }) {
   const tEmpty = useTranslations("states.empty");
   const tErr = useTranslations("states.error");
   const tOk = useTranslations("states.success");
+  const activeLocale = useLocale();
+  const assistantLanguage: "en" | "hi" | "mr" =
+    activeLocale === "hi" || activeLocale === "mr" ? activeLocale : "en";
   const [resolvedNgoOrgId, setResolvedNgoOrgId] = useState<string | undefined>(ngoOrgId);
   const [unverifiedNgo, setUnverifiedNgo] = useState(false);
   const [items, setItems] = useState<DonationItem[]>([]);
@@ -318,7 +321,7 @@ export function BrowseDonationsPanel({ ngoOrgId }: { ngoOrgId?: string }) {
         body: JSON.stringify({
           listing_id: listingId,
           ngo_org_id: resolvedNgoOrgId,
-          language: "en",
+          language: assistantLanguage,
         }),
       });
       setMatchExplanation(exp);

@@ -1,4 +1,4 @@
-"""Production & staging smoke test script for RescueBite AI.
+"""Production & staging smoke test script for RePlate AI.
 
 Usage:
     python scripts/smoke_test.py \
@@ -216,7 +216,7 @@ def run_smoke_checks(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run RescueBite AI smoke checks.")
+    parser = argparse.ArgumentParser(description="Run RePlate AI smoke checks.")
     parser.add_argument("--backend-url", required=True, help="Backend base URL")
     parser.add_argument("--frontend-url", default=None, help="Frontend base URL")
     parser.add_argument("--require-https", action="store_true", help="Assert HTTPS and HSTS")

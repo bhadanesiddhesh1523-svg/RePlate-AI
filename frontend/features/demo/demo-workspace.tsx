@@ -858,7 +858,7 @@ export function DemoWorkspace({ initialRole }: { initialRole: ShellRole }) {
               />
               <span>
                 DEMO donor handling declaration: I confirm the entered details and declared
-                last-consumption time. RescueBite AI does not inspect or certify food safety.
+                last-consumption time. RePlate AI does not inspect or certify food safety.
               </span>
             </label>
             <div>

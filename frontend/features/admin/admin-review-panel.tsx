@@ -286,7 +286,7 @@ export function AdminReviewPanel() {
               className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border-[1.5px] border-border-strong bg-bg-raised p-4 text-sm"
             >
               <div>
-                <span className="font-mono text-xs uppercase text-chili">{inc.category}</span>{" "}
+                <span className="font-mono text-xs uppercase text-[var(--danger-text)]">{inc.category}</span>{" "}
                 <StatusBadge
                   variant={inc.status === "open" ? "critical" : "confirmed"}
                   label={inc.status}

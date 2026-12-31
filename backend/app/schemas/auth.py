@@ -51,6 +51,13 @@ class MeResponse(BaseModel):
     volunteer_status: str | None
 
 
+class AuthConfigResponse(BaseModel):
+    """Public OAuth configuration status (never includes secrets)."""
+
+    google_enabled: bool
+    google_client_id: str | None
+
+
 class AuthSessionResponse(BaseModel):
     """Session response returned after Google sign-in or refresh."""
 

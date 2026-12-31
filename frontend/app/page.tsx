@@ -5,7 +5,7 @@ import { QuantityLedger } from "@/components/rescue/quantity-ledger";
 import { RescueTicket } from "@/components/rescue/rescue-ticket";
 import { LanguageSwitch } from "@/components/shell/language-switch";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { RescueBiteMark } from "@/components/ui/rescuebite-mark";
+import { RePlateMark } from "@/components/ui/replate-mark";
 
 export default async function HomePage() {
   const [t, tCommon, tApp] = await Promise.all([
@@ -53,7 +53,7 @@ export default async function HomePage() {
       <header className="border-b-[1.5px] border-border-strong bg-bg-raised">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
-            <RescueBiteMark />
+            <RePlateMark />
             <span className="inline-flex items-baseline gap-1.5">
               <span className="font-display text-xl font-extrabold tracking-tight text-fg">
                 {tApp("name")}
