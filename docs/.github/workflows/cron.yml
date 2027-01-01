@@ -1,0 +1,48 @@
+name: Scheduled Jobs (RescueBite AI)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      job_name:
+        description: "Specific job to trigger (or 'all' for 5-min jobs)"
+        required: false
+        default: "all"
+
+jobs:
+  run-jobs:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.API_BASE_URL != '' && secrets.CRON_SECRET != '' }}
+    steps:
+      - name: Trigger 5-minute expiry, reminder, and escalation jobs
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          INPUT_JOB: ${{ inputs.job_name || 'all' }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${API_BASE_URL%/}"
+          if [ "${INPUT_JOB}" != "all" ]; then
+            curl -fsS -X POST "${BASE_URL}/api/v1/internal/jobs/${INPUT_JOB}" \
+              -H "X-Cron-Secret: ${CRON_SECRET}"
+            exit 0
+          fi
+          for job in expire_reservations expire_listings send_reminders escalate_stalled; do
+            curl -fsS -X POST "${BASE_URL}/api/v1/internal/jobs/${job}" \
+              -H "X-Cron-Secret: ${CRON_SECRET}"
+          done
+      - name: Trigger daily maintenance jobs (UTC 00:00-00:04 window or manual dispatch)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.job_name == 'all' || github.event_name == 'schedule' }}
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${API_BASE_URL%/}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] || { [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 5 ]; }; then
+            for job in purge_expired_tokens check_invariants; do
+              curl -fsS -X POST "${BASE_URL}/api/v1/internal/jobs/${job}" \
+                -H "X-Cron-Secret: ${CRON_SECRET}"
+            done
+          fi
